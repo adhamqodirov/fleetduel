@@ -3,13 +3,23 @@
 Milestones in order. Tick items when done; details live in PROGRESS.md.
 
 ## M0 — Project setup
-- [ ] Git, LFS, .gitignore, CLAUDE.md, doc skeletons
+- [x] Git, LFS, .gitignore, CLAUDE.md, doc skeletons
+- [x] MCP for Unity package (pinned v10.3.0)
 
-## M1 — Core rules + tests
-- [ ] _TBD_
+## M1 — Core rules + tests (AUTOPILOT A1)
+- [x] Pure C# Core (`noEngineReferences`): Coord, ShipType, Ship, FleetLayout, RulesSettings, PlacementValidator, Board, ShotResolver, MatchRules
+- [x] Seeded RandomFleetGenerator, ShotKnowledge
+- [x] Bots: Easy (random), Normal (hunt & target with parity)
+- [x] EditMode tests: placement incl. no-touch, hit/miss/sunk, already-shot, extra shot, win, bots finish games
 
-## M2 — vs Bot (offline playable)
-- [ ] _TBD_
+## M2 — vs Bot (offline playable) (AUTOPILOT A2–A6)
+- [x] Application layer: IMatchSession, LocalMatchSession, GameFlow, settings & statistics models (+ tests)
+- [x] Infrastructure: Settings (PlayerPrefs), Statistics (JSON), synthesised SFX, Android haptics
+- [x] Boot scene built by an Editor script; all UI built in code (uGUI + TMP)
+- [x] Screens: Menu, Placement, Battle, Result; Settings, Statistics, Pause popups
+- [x] Juice: transitions, press feedback, ship snap, projectile, splash, explosion + shake, sunk reveal + auto-marking
+- [ ] Android APK via `Tools/FleetDuel/Build Android APK`
+- [ ] README
 
 ## M3 — UGS spike (auth + hello-world Cloud Code)
 - [ ] _TBD_
@@ -18,7 +28,7 @@ Milestones in order. Tick items when done; details live in PROGRESS.md.
 - [ ] _TBD_
 
 ## M5 — Polish (animation, VFX, SFX, haptics)
-- [ ] _TBD_
+- [ ] _TBD_ (most juice landed in M2)
 
 ## M6 — Release (APK, demo video, README)
 - [ ] _TBD_
