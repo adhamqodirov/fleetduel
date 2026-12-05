@@ -37,6 +37,8 @@ Newest entries first.
   - Overlapping colour/scale tweens on the same target could finish in the wrong order (turn pill showed teal on "ENEMY TURN"). Fixed by killing the previous tween handle.
   - The Editor throttles play mode when unfocused. For MCP play tests, set `Application.runInBackground = true` at runtime; this is not a project setting.
   - `git push` was blocked by the Claude Code permission classifier in this session. Commits are local and the owner needs to push (see HANDOFF).
+  - **A5 APK:** the first build succeeded in ~6 min (`Builds/FleetDuel.apk`, 37.5 MB). Verified with `aapt`: package id, version, arm64-v8a, minSdk 25, and the VIBRATE permission. Unity's `summary.totalSize` (909 MB) is not the file size, so the builder now logs the real size.
+  - Not yet tested on a physical device. The APK has only been inspected, not installed.
 
 ### 2026-12-04
 - Done: repository setup (git, LFS, .gitignore/.gitattributes), CLAUDE.md, doc skeletons; ARCHITECTURE.md layout updated (Unity project at repo root).

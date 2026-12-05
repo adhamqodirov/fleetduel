@@ -18,8 +18,8 @@ Milestones in order. Tick items when done; details live in PROGRESS.md.
 - [x] Boot scene built by an Editor script; all UI built in code (uGUI + TMP)
 - [x] Screens: Menu, Placement, Battle, Result; Settings, Statistics, Pause popups
 - [x] Juice: transitions, press feedback, ship snap, projectile, splash, explosion + shake, sunk reveal + auto-marking
-- [ ] Android APK via `Tools/FleetDuel/Build Android APK`
-- [ ] README
+- [x] Android APK via `Tools/FleetDuel/Build Android APK` (`Builds/FleetDuel.apk`, 37.5 MB, arm64, minSdk 25)
+- [x] README
 
 ## M3 — UGS spike (auth + hello-world Cloud Code)
 - [ ] _TBD_

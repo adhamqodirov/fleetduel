@@ -8,10 +8,12 @@ Snapshot for the next session. Overwrite, don't append.
 - Player settings are applied by `Tools/FleetDuel/Apply Player Settings`: company `AdhamQodirov`, product `Fleet Duel`, `com.adhamqodirov.fleetduel`, IL2CPP ARM64, portrait, generated icon at `Assets/_Project/Art/AppIcon.png`.
 - **Commits are local only.** `git push` was denied by the Claude Code permission classifier, so the owner must run `git push origin main`.
 
+- **Checkpoint A reached:** `Builds/FleetDuel.apk` built (37.5 MB, `com.adhamqodirov.fleetduel` 0.1.0, arm64-v8a, minSdk 25 / target 36). The active build target is now Android.
+
 ## Next step
-1. A5: run `Tools/FleetDuel/Build Android APK` and fix build errors until `Builds/FleetDuel.apk` exists.
-2. A6: commit; Checkpoint A report to the owner (Russian).
-3. Phase B0: UGS packages, .NET SDK, `server/` Cloud Code module + xUnit (see AUTOPILOT.md).
+1. Waiting for the owner: (a) allow or perform `git push origin main`; (b) the Phase B1 manual UGS steps listed in the Checkpoint A report (link the project to UGS, enable Authentication/anonymous, Lobby, Cloud Code, Cloud Save).
+2. Phase B0 (no owner needed): install the .NET SDK (`brew install --cask dotnet-sdk`; not installed yet), add UGS packages (Authentication, Lobby, Cloud Code, Cloud Save, Deployment), create `server/` Cloud Code module + xUnit tests compiling the shared Core.
+3. B2 spike: anonymous sign-in + hello-world module call, then B3/B4.
 
 ## Open issues
 - Online button on the menu shows a "coming soon" toast (Phase B).
