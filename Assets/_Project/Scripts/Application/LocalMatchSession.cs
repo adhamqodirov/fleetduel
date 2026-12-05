@@ -21,6 +21,7 @@ namespace FleetDuel.Application
 
         private MatchRules _match;
         private bool _botTurnRunning;
+        private volatile bool _paused;
 
         /// <param name="delay">Waits the given milliseconds; tests pass an instant delay.</param>
         public LocalMatchSession(
@@ -51,6 +52,11 @@ namespace FleetDuel.Application
 
         public MatchView View { get; }
         public BotDifficulty Difficulty { get; }
+
+        public bool IsPaused => _paused;
+
+        /// <summary>Holds the bot (bot mode only has a pause menu). The player cannot fire while paused either.</summary>
+        public void SetPaused(bool paused) => _paused = paused;
 
         /// <summary>Completes when the current bot turn sequence has finished (for tests).</summary>
         public Task BotTurnTask { get; private set; } = Task.CompletedTask;
@@ -84,7 +90,7 @@ namespace FleetDuel.Application
 
         public Task<bool> FireAsync(Coord target)
         {
-            if (_match == null || _match.IsFinished || _match.CurrentPlayer != Me || _botTurnRunning)
+            if (_match == null || _match.IsFinished || _match.CurrentPlayer != Me || _botTurnRunning || _paused)
             {
                 return Task.FromResult(false);
             }
@@ -147,6 +153,11 @@ namespace FleetDuel.Application
                 while (!_match.IsFinished && _match.CurrentPlayer == Bot)
                 {
                     await _delay(_random.Next(_minThinkMs, _maxThinkMs + 1), token);
+                    while (_paused && !token.IsCancellationRequested)
+                    {
+                        await _delay(100, token);
+                    }
+
                     if (token.IsCancellationRequested)
                     {
                         return;

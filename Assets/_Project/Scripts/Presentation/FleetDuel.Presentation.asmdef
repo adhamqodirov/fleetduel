@@ -1,0 +1,21 @@
+{
+    "name": "FleetDuel.Presentation",
+    "rootNamespace": "FleetDuel.Presentation",
+    "references": [
+        "FleetDuel.Core",
+        "FleetDuel.Application",
+        "FleetDuel.Infrastructure",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

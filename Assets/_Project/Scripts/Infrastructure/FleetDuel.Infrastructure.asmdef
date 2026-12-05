@@ -1,0 +1,17 @@
+{
+    "name": "FleetDuel.Infrastructure",
+    "rootNamespace": "FleetDuel.Infrastructure",
+    "references": [
+        "FleetDuel.Core",
+        "FleetDuel.Application"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
