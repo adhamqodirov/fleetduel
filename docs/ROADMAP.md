@@ -22,7 +22,9 @@ Milestones in order. Tick items when done; details live in PROGRESS.md.
 - [x] README
 
 ## M3 — UGS spike (auth + hello-world Cloud Code)
-- [ ] _TBD_
+- [x] B0: .NET 8 SDK, UGS packages, `server/` module compiling shared Core + xUnit tests
+- [ ] B1: owner links project & enables services (manual)
+- [ ] B2: anonymous sign-in + deploy module + call `Ping` from the client
 
 ## M4 — Online PvP
 - [ ] _TBD_

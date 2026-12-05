@@ -13,6 +13,21 @@ Newest entries first.
 
 ## Log
 
+### 2026-12-05 — AUTOPILOT Phase B0 (prep, no owner needed)
+- Done:
+  - **Pushed** Phase A to `origin/main` (owner approved).
+  - **.NET 8 SDK** 8.0.428 installed per-user in `~/.dotnet` with Microsoft's `dotnet-install.sh`. The Homebrew cask needs `sudo` and a TTY, so it failed. Use `export PATH="$HOME/.dotnet:$PATH"`.
+  - **UGS packages** pinned in `Packages/manifest.json`: Authentication 3.9.1, Cloud Code 2.10.4, Cloud Save 3.4.2, Deployment 1.8.1, Lobby 1.3.0. Pulled in Core, Wire and Deployment API. Console clean, 77/77 EditMode tests still green.
+  - **`server/` solution** (`FleetDuel.Server.sln`):
+    - `FleetDuel.CloudCode`: net8.0 Cloud Code module. Compiles the shared Core via a `Compile Include` glob, with `LangVersion` 9.0 and warnings treated as errors. Has `ModuleConfig` (`config.AddGameApiClient()`) and a `Ping` endpoint for the B2 spike.
+    - `FleetDuel.CloudCode.Tests` (xUnit): 6 tests (Ping, a seeded fleet, the no-touch rule, bot-vs-bot matches finish on .NET 8).
+    - `dotnet build` (0 warnings), `dotnet test` (6/6) and `dotnet publish -r linux-x64` all pass.
+- Decisions:
+  - **Module targets net8.0**, the framework the Cloud Code docs use for publishing. Packages Com.Unity.Services.CloudCode.Core 0.0.9 and .Apis 0.0.29 (both netstandard2.1).
+  - **Lobby uses the standalone `com.unity.services.lobby` 1.3.0** rather than the newer Multiplayer Services SDK, which is the smaller dependency.
+- Problems:
+  - `GameApiClient.Create()` is obsolete in Apis 0.0.29, so the module uses `config.AddGameApiClient()` (namespace `Unity.Services.CloudCode.Apis.Extensions`). Warnings-as-errors caught it.
+
 ### 2026-12-05 — AUTOPILOT Phase A (offline game vs Bot)
 - Done:
   - **A1 Core** (`Assets/_Project/Scripts/Core`, `noEngineReferences`). Coord, ShipType, Ship, FleetLayout, RulesSettings, PlacementValidator, Board, ShotResolver, MatchRules, RandomFleetGenerator and ShotKnowledge, plus bots Easy (random) and Normal (hunt & target with parity sized to the smallest remaining ship).
