@@ -43,7 +43,8 @@ namespace FleetDuel.Editor
             BuildSummary summary = report.summary;
             if (summary.result == BuildResult.Succeeded)
             {
-                Debug.Log($"[FleetDuel] APK built: {Path.GetFullPath(OutputPath)} ({summary.totalSize / (1024f * 1024f):0.0} MB) " +
+                long bytes = new FileInfo(OutputPath).Length;
+                Debug.Log($"[FleetDuel] APK built: {Path.GetFullPath(OutputPath)} ({bytes / (1024f * 1024f):0.0} MB) " +
                           $"in {summary.totalTime.TotalSeconds:0}s.");
             }
             else

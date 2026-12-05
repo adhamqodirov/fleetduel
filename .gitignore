@@ -80,3 +80,6 @@ server/**/TestResults/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# IL2CPP / Android build scratch
+/.utmp/
