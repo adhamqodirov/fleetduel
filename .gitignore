@@ -83,3 +83,8 @@ Desktop.ini
 
 # IL2CPP / Android build scratch
 /.utmp/
+
+# .NET server build output
+/server/**/bin/
+/server/**/obj/
+*.user
