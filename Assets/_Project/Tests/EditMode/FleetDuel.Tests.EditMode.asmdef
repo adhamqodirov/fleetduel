@@ -3,6 +3,7 @@
     "rootNamespace": "FleetDuel.Tests.EditMode",
     "references": [
         "FleetDuel.Core",
+        "FleetDuel.Application",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],
