@@ -14,6 +14,8 @@ namespace FleetDuel.Presentation.UI
         private static Sprite _softCircle;
         private static Sprite _cross;
         private static Sprite _background;
+        private static Sprite _flame;
+        private static readonly System.Collections.Generic.Dictionary<int, Sprite> GridLineSprites = new System.Collections.Generic.Dictionary<int, Sprite>();
 
         public static Sprite White => _white ? _white : _white = Build("white", 4, 4, (x, y) => 1f, 0);
 
@@ -46,6 +48,37 @@ namespace FleetDuel.Presentation.UI
             float a = Mathf.Clamp01(9f - line + 0.5f);
             return a * Mathf.Clamp01(40f - along + 0.5f);
         }, 0);
+
+        /// <summary>Teardrop flame (white; tint it). Pointed at the top.</summary>
+        public static Sprite Flame => _flame ? _flame : _flame = Build("flame", 64, 96, (x, y) =>
+        {
+            float t = y / 95f; // 0 = bottom
+            float half = 30f * Mathf.Sin(Mathf.PI * Mathf.Pow(t, 0.62f)) * Mathf.Pow(1f - t, 0.45f) * 1.25f;
+            float sway = Mathf.Sin(t * 5f) * 2.5f * t;
+            float d = Mathf.Abs(x + 0.5f - 32f - sway) - half;
+            return Mathf.Clamp01(0.5f - d * 0.8f) * Mathf.Clamp01(t * 14f);
+        }, 0);
+
+        /// <summary>Thin grid lines for an n×n board (white; tint it). Stretched over the board's grid rect.</summary>
+        public static Sprite GridLines(int cells)
+        {
+            if (GridLineSprites.TryGetValue(cells, out Sprite cached) && cached != null)
+            {
+                return cached;
+            }
+
+            int cell = 40;
+            int size = cells * cell;
+            Sprite sprite = Build("grid" + cells, size, size, (x, y) =>
+            {
+                float fx = (x + 0.5f) % cell, fy = (y + 0.5f) % cell;
+                float dx = Mathf.Min(fx, cell - fx), dy = Mathf.Min(fy, cell - fy);
+                float d = Mathf.Min(dx, dy);
+                return Mathf.Clamp01(1.5f - d);
+            }, 0);
+            GridLineSprites[cells] = sprite;
+            return sprite;
+        }
 
         /// <summary>Vertical navy gradient with a faint light spot near the top.</summary>
         public static Sprite Background

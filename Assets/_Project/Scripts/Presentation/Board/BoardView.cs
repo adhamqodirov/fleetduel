@@ -65,7 +65,20 @@ namespace FleetDuel.Presentation.Board
             Grid.sizeDelta = new Vector2(gridLength, gridLength);
             Grid.anchoredPosition = new Vector2(pad + label, -(pad + label));
 
-            Image lines = Ui.Image("Lines", Grid, Sprites.White, Palette.GridLine, raycast: true);
+            // Animated sea under everything; it also catches taps for the whole grid.
+            Image sea = Ui.Image("Sea", Grid, Sprites.White, Color.white, raycast: true);
+            sea.rectTransform.Stretch();
+            var seaMaterial = Resources.Load<Material>("Materials/Sea");
+            if (seaMaterial != null)
+            {
+                sea.material = seaMaterial;
+            }
+            else
+            {
+                sea.color = Palette.Water;
+            }
+
+            Image lines = Ui.Image("Lines", Grid, Sprites.GridLines(gridSize), Palette.GridLine.WithAlpha(0.16f));
             lines.rectTransform.Stretch();
 
             float gap = Mathf.Max(1.5f, CellSize * 0.045f);
@@ -77,7 +90,7 @@ namespace FleetDuel.Presentation.Board
             {
                 for (int x = 0; x < gridSize; x++)
                 {
-                    Image cell = Ui.Image("Cell", Grid, Sprites.White, (x + y) % 2 == 0 ? Palette.Water : Palette.WaterAlt);
+                    Image cell = Ui.Image("Cell", Grid, Sprites.White, Color.clear);
                     RectTransform r = cell.rectTransform;
                     r.anchorMin = r.anchorMax = new Vector2(0f, 1f);
                     r.pivot = new Vector2(0f, 1f);
@@ -266,21 +279,19 @@ namespace FleetDuel.Presentation.Board
             }
 
             Image cellImage = _cells[cell.X, cell.Y];
-            Color water = (cell.X + cell.Y) % 2 == 0 ? Palette.Water : Palette.WaterAlt;
             switch (kind)
             {
                 case MarkerKind.Hit:
-                    cellImage.color = Palette.HitDark;
+                    cellImage.color = Palette.HitDark.WithAlpha(0.35f);
                     break;
                 case MarkerKind.Sunk:
-                    cellImage.color = Palette.SunkCell;
+                    cellImage.color = Palette.SunkCell.WithAlpha(0.5f);
                     break;
                 case MarkerKind.Miss:
-                case MarkerKind.Cleared:
-                    cellImage.color = Color.Lerp(water, Palette.Frame, 0.35f);
+                    cellImage.color = Palette.Frame.WithAlpha(0.16f);
                     break;
                 default:
-                    cellImage.color = water;
+                    cellImage.color = Color.clear;
                     break;
             }
 
@@ -302,25 +313,24 @@ namespace FleetDuel.Presentation.Board
             switch (kind)
             {
                 case MarkerKind.Miss:
-                    Dot(marker, CellSize * 0.3f, Palette.Miss);
+                {
+                    Image ring = Ui.Image("Ripple", marker, Sprites.Ring, Palette.Miss.WithAlpha(0.5f));
+                    ring.rectTransform.Place(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(CellSize, CellSize) * 0.62f);
+                    Dot(marker, CellSize * 0.2f, Palette.Miss);
                     break;
+                }
                 case MarkerKind.Cleared:
                     Dot(marker, CellSize * 0.16f, Palette.Miss.WithAlpha(0.5f));
                     break;
                 case MarkerKind.Hit:
                 {
-                    Image flame = Ui.Image("Flame", marker, Sprites.SoftCircle, Palette.Fire.WithAlpha(0.85f));
-                    flame.rectTransform.Place(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(CellSize, CellSize) * 1.05f);
-                    flame.gameObject.AddComponent<Flicker>();
-                    Image cross = Ui.Image("Cross", marker, Sprites.Cross, Palette.Hit);
-                    cross.rectTransform.Place(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(CellSize, CellSize) * 0.7f);
+                    Burn(marker, CellSize, onFire: true);
                     break;
                 }
 
                 case MarkerKind.Sunk:
                 {
-                    Image cross = Ui.Image("Cross", marker, Sprites.Cross, Palette.Hit.WithAlpha(0.9f));
-                    cross.rectTransform.Place(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(CellSize, CellSize) * 0.62f);
+                    Burn(marker, CellSize, onFire: false);
                     break;
                 }
             }
@@ -330,6 +340,56 @@ namespace FleetDuel.Presentation.Board
                 marker.localScale = Vector3.zero;
                 marker.TweenScale(1f, 0.28f, Ease.OutBack);
             }
+        }
+
+        /// <summary>Damage on a cell: a scorch mark, plus (while the ship still floats) licking flames and rising smoke.</summary>
+        private static void Burn(RectTransform marker, float cell, bool onFire)
+        {
+            Image soot = Ui.Image("Soot", marker, Sprites.SoftCircle, new Color(0.05f, 0.03f, 0.03f, onFire ? 0.8f : 0.65f));
+            soot.rectTransform.Place(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(cell, cell) * 0.95f);
+            Image scorch = Ui.Image("Scorch", marker, Sprites.Cross, Palette.Hit.WithAlpha(onFire ? 0.85f : 0.55f));
+            scorch.rectTransform.Place(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(cell, cell) * 0.46f);
+
+            if (onFire)
+            {
+                Image glow = Ui.Image("Glow", marker, Sprites.SoftCircle, Palette.Fire.WithAlpha(0.55f));
+                glow.rectTransform.Place(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(cell, cell) * 1.15f);
+                glow.gameObject.AddComponent<Flicker>();
+
+                Image outer = Ui.Image("FlameOuter", marker, Sprites.Flame, Palette.Fire);
+                outer.rectTransform.Place(new Vector2(0.5f, 0.5f), new Vector2(0f, -cell * 0.1f), new Vector2(cell * 0.46f, cell * 0.69f), new Vector2(0.5f, 0.1f));
+                Image inner = Ui.Image("FlameInner", marker, Sprites.Flame, Palette.Gold);
+                inner.rectTransform.Place(new Vector2(0.5f, 0.5f), new Vector2(0f, -cell * 0.1f), new Vector2(cell * 0.26f, cell * 0.42f), new Vector2(0.5f, 0.1f));
+                float seed = UnityEngine.Random.value * 10f;
+                TweenRunner.Run(1e6f, t =>
+                {
+                    float n = Mathf.PerlinNoise(Time.time * 6f, seed);
+                    float m = Mathf.PerlinNoise(seed, Time.time * 7f);
+                    outer.rectTransform.localScale = new Vector3(0.85f + m * 0.3f, 0.8f + n * 0.5f, 1f);
+                    inner.rectTransform.localScale = new Vector3(0.85f + n * 0.3f, 0.8f + m * 0.5f, 1f);
+                    outer.rectTransform.localRotation = Quaternion.Euler(0f, 0f, (n - 0.5f) * 14f);
+                }, Ease.Linear, null, marker);
+            }
+
+            // Two smoke puffs, half a cycle apart, drifting up and fading (cheap: one loop per burning cell).
+            Image smokeA = Ui.Image("SmokeA", marker, Sprites.SoftCircle, Color.clear);
+            Image smokeB = Ui.Image("SmokeB", marker, Sprites.SoftCircle, Color.clear);
+            float offset = UnityEngine.Random.value * 3f;
+            float alpha = onFire ? 0.4f : 0.3f;
+            TweenRunner.Run(1e6f, t =>
+            {
+                Smoke(smokeA, cell, ((Time.time + offset) % 2.4f) / 2.4f, alpha);
+                Smoke(smokeB, cell, ((Time.time + offset + 1.2f) % 2.4f) / 2.4f, alpha);
+            }, Ease.Linear, null, marker);
+        }
+
+        private static void Smoke(Image puff, float cell, float p, float maxAlpha)
+        {
+            RectTransform r = puff.rectTransform;
+            r.anchorMin = r.anchorMax = new Vector2(0.5f, 0.5f);
+            r.sizeDelta = new Vector2(cell, cell) * (0.35f + p * 0.5f);
+            r.anchoredPosition = new Vector2(Mathf.Sin(p * 5f) * cell * 0.08f, cell * (0.1f + p * 0.75f));
+            puff.color = new Color(0.16f, 0.17f, 0.2f, maxAlpha * Mathf.Sin(p * Mathf.PI));
         }
 
         private static void Dot(RectTransform parent, float size, Color color)

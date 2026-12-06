@@ -6,16 +6,20 @@ using UnityEngine.UI;
 namespace FleetDuel.Presentation.Board
 {
     /// <summary>
-    /// Visual ship: a hull pill with a deck stripe and turrets. The root's pivot is its top-left corner (the
-    /// ship's origin cell), so it can be positioned at (x * cell, -y * cell) inside a board's ship layer.
+    /// Visual ship: a painted top-down sprite (see <see cref="ShipSprites"/>) with a soft drop shadow. The root's pivot
+    /// is its top-left corner (the ship's origin cell), so it can be positioned at (x * cell, -y * cell) inside a
+    /// board's ship layer.
     /// </summary>
     public sealed class ShipView : MonoBehaviour
     {
+        private static readonly Color SunkTint = new Color(0.52f, 0.4f, 0.44f, 1f);
+
         private RectTransform _body;
         private Image _hull;
-        private Image _deck;
-        private Image[] _turrets;
+        private Image _shadow;
         private float _cellSize;
+        private bool _sunk;
+        private float _tilt;
 
         public RectTransform Rect { get; private set; }
         public ShipType Type { get; private set; }
@@ -36,14 +40,9 @@ namespace FleetDuel.Presentation.Board
             view._body.anchorMin = view._body.anchorMax = new Vector2(0.5f, 0.5f);
             view._body.pivot = new Vector2(0.5f, 0.5f);
 
-            view._hull = Ui.Image("Hull", view._body, Sprites.Circle, Palette.ShipHull, raycast);
-            view._deck = Ui.Image("Deck", view._body, Sprites.Circle, Color.Lerp(Palette.ShipHull, Palette.ShipDeck, 0.45f));
-            int turretCount = Mathf.Max(1, type.Length - 2);
-            view._turrets = new Image[turretCount];
-            for (int i = 0; i < turretCount; i++)
-            {
-                view._turrets[i] = Ui.Image("Turret", view._body, Sprites.Circle, Palette.ShipDeck);
-            }
+            Sprite sprite = ShipSprites.Get(type.Id, type.Length);
+            view._shadow = Ui.Image("Shadow", view._body, sprite, new Color(0.02f, 0.06f, 0.14f, 0.4f));
+            view._hull = Ui.Image("Hull", view._body, sprite, Color.white, raycast);
 
             view.SetLayout(cellSize, orientation);
             return view;
@@ -60,37 +59,39 @@ namespace FleetDuel.Presentation.Board
 
             _body.sizeDelta = new Vector2(length, cellSize);
             _body.anchoredPosition = Vector2.zero;
-            _body.localRotation = horizontal ? Quaternion.identity : Quaternion.Euler(0f, 0f, -90f);
+            ApplyRotation(horizontal);
 
-            float hullHeight = cellSize * 0.74f;
-            _hull.MakePill(hullHeight);
-            _hull.rectTransform.Place(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(length - cellSize * 0.16f, hullHeight));
-
-            float deckHeight = cellSize * 0.2f;
-            _deck.MakePill(deckHeight);
-            _deck.rectTransform.Place(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(length - cellSize * 0.9f, deckHeight));
-
-            float turret = cellSize * 0.36f;
-            for (int i = 0; i < _turrets.Length; i++)
-            {
-                // Turrets sit on the inner cells; a 2-cell ship gets one in the middle.
-                float x = _turrets.Length == 1 && Type.Length <= 2
-                    ? 0f
-                    : (i + 1.5f - Type.Length / 2f) * cellSize;
-                _turrets[i].rectTransform.Place(new Vector2(0.5f, 0.5f), new Vector2(x, 0f), new Vector2(turret, turret));
-            }
+            _hull.rectTransform.Place(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(length, cellSize));
+            // The shadow falls down-right on the water (in screen space, whatever the ship's orientation).
+            _shadow.rectTransform.Place(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(length, cellSize) * 1.02f);
+            UpdateShadowOffset(horizontal);
         }
 
-        public void SetColors(Color hull, Color deck)
+        private void ApplyRotation(bool horizontal)
         {
-            _hull.color = hull;
-            foreach (Image turret in _turrets)
-            {
-                turret.color = deck;
-            }
-
-            _deck.color = Color.Lerp(hull, deck, 0.45f);
+            _body.localRotation = Quaternion.Euler(0f, 0f, (horizontal ? 0f : -90f) + _tilt);
         }
+
+        private void UpdateShadowOffset(bool horizontal)
+        {
+            Vector2 screenOffset = new Vector2(1f, -1f) * _cellSize * 0.07f;
+            // The body is rotated by -90 when vertical: convert the screen offset into the body's local space.
+            _shadow.rectTransform.anchoredPosition = horizontal ? screenOffset : new Vector2(-screenOffset.y, screenOffset.x);
+        }
+
+        /// <summary>Wrecked look: darker, slightly tilted and smaller, with a faded shadow.</summary>
+        public void SetSunk(bool sunk)
+        {
+            _sunk = sunk;
+            _hull.color = sunk ? SunkTint : Color.white;
+            _shadow.color = new Color(0.02f, 0.06f, 0.14f, sunk ? 0.18f : 0.4f);
+            // Deterministic tilt from the type and cell so it looks natural but never flickers between redraws.
+            _tilt = sunk ? ((Type.Length * 7 + Mathf.RoundToInt(Rect.anchoredPosition.x)) % 2 == 0 ? 3.5f : -3.5f) : 0f;
+            _body.localScale = Vector3.one * (sunk ? 0.97f : 1f);
+            ApplyRotation(Orientation == Orientation.Horizontal);
+        }
+
+        public bool IsSunk => _sunk;
 
         public CanvasGroup Group
         {

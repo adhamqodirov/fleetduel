@@ -303,7 +303,7 @@ namespace FleetDuel.Presentation.Screens
         private void RevealEnemyShip(Ship ship, bool animate)
         {
             ShipView view = _enemy.AddShip(ship, raycast: false);
-            view.SetColors(Palette.ShipSunkHull, Palette.ShipSunkDeck);
+            view.SetSunk(true);
             view.transform.SetAsFirstSibling();
             if (animate)
             {
@@ -322,7 +322,7 @@ namespace FleetDuel.Presentation.Screens
         {
             if (_ownShipsByCell.TryGetValue(ship.Origin, out ShipView view))
             {
-                view.SetColors(Palette.ShipSunkHull, Palette.ShipSunkDeck);
+                view.SetSunk(true);
             }
         }
 
@@ -338,7 +338,12 @@ namespace FleetDuel.Presentation.Screens
                 return Loc.T("battle.opponent");
             }
 
-            return name == "Bot" ? Loc.T("battle.bot") : name;
+            if (_session is LocalMatchSession)
+            {
+                return Loc.T(name.StartsWith("Rookie") ? "battle.botEasy" : "battle.bot");
+            }
+
+            return name;
         }
 
         protected override void OnLanguageChanged()
