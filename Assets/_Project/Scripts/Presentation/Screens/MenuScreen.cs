@@ -22,11 +22,11 @@ namespace FleetDuel.Presentation.Screens
             title.enableAutoSizing = true;
             title.fontSizeMax = 118f;
             title.fontSizeMin = 60f;
-            title.rectTransform.Place(new Vector2(0.5f, 0f), new Vector2(0f, 120f), new Vector2(900f, 150f), new Vector2(0.5f, 0.5f));
+            title.rectTransform.Place(new Vector2(0.5f, 0f), new Vector2(0f, 92f), new Vector2(900f, 150f), new Vector2(0.5f, 0.5f));
 
             TextMeshProUGUI subtitle = Ui.Text("Subtitle", logo, "", 38f, Palette.Teal, TextAlignmentOptions.Center, bold: true).Localize("menu.subtitle");
             subtitle.characterSpacing = 10f;
-            subtitle.rectTransform.Place(new Vector2(0.5f, 0f), new Vector2(0f, 30f), new Vector2(900f, 60f), new Vector2(0.5f, 0.5f));
+            subtitle.rectTransform.Place(new Vector2(0.5f, 0f), new Vector2(0f, 12f), new Vector2(900f, 60f), new Vector2(0.5f, 0.5f));
 
             // Gentle bob so the menu feels alive.
             Vector2 logoBase = logo.anchoredPosition;
