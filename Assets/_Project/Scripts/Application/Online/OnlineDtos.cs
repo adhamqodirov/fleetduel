@@ -41,6 +41,7 @@ namespace FleetDuel.Application
         public string DeadlineUtc { get; set; }
         public string BattleStartedUtc { get; set; }
         public string FinishedUtc { get; set; }
+        public string OpponentName { get; set; }
         public int MyTimeouts { get; set; }
         public int OpponentTimeouts { get; set; }
     }

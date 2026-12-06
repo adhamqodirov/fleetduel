@@ -37,7 +37,7 @@ namespace FleetDuel.CloudCode.Matches
 
         // ---------- endpoints ----------
 
-        public async Task<MatchResponse> CreateMatchAsync(string playerId, string lobbyId)
+        public async Task<MatchResponse> CreateMatchAsync(string playerId, string lobbyId, string playerName = null)
         {
             if (string.IsNullOrWhiteSpace(playerId) || string.IsNullOrWhiteSpace(lobbyId))
             {
@@ -48,7 +48,7 @@ namespace FleetDuel.CloudCode.Matches
             LoadedMatch existing = await _store.LoadAsync(lobbyId);
             if (existing != null)
             {
-                return await UpdateAsync(playerId, lobbyId, null);
+                return await UpdateAsync(playerId, lobbyId, NameSetter(playerName));
             }
 
             IReadOnlyList<string> members = await _lobbies.GetPlayerIdsAsync(lobbyId);
@@ -81,7 +81,43 @@ namespace FleetDuel.CloudCode.Matches
 
             // If both players race to create the match, exactly one write wins; the loser falls through to a read.
             await _store.SaveAsync(state, null);
-            return await UpdateAsync(playerId, lobbyId, null);
+            return await UpdateAsync(playerId, lobbyId, NameSetter(playerName));
+        }
+
+        /// <summary>Maximum length of a display name (the client enforces the same limit).</summary>
+        public const int MaxNameLength = 16;
+
+        /// <summary>Trims, strips control characters and markup brackets, and caps the length. Null when nothing is left.</summary>
+        public static string SanitizeName(string name)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                return null;
+            }
+
+            var chars = name.Where(c => !char.IsControl(c) && c != '<' && c != '>').ToArray();
+            string cleaned = new string(chars).Trim();
+            if (cleaned.Length > MaxNameLength)
+            {
+                cleaned = cleaned.Substring(0, MaxNameLength).TrimEnd();
+            }
+
+            return cleaned.Length == 0 ? null : cleaned;
+        }
+
+        // The first non-empty name a player sends is kept for the whole match (opponents cannot be renamed mid-game).
+        private static Mutation NameSetter(string playerName)
+        {
+            string name = SanitizeName(playerName);
+            return (state, me, now) =>
+            {
+                if (name != null && string.IsNullOrEmpty(state.Names[me]))
+                {
+                    state.Names[me] = name;
+                }
+
+                return null;
+            };
         }
 
         public Task<MatchResponse> GetMatchViewAsync(string playerId, string matchId) => UpdateAsync(playerId, matchId, null);
@@ -371,6 +407,7 @@ namespace FleetDuel.CloudCode.Matches
                 DeadlineUtc = state.DeadlineUtc?.ToString("O"),
                 BattleStartedUtc = state.BattleStartedUtc?.ToString("O"),
                 FinishedUtc = state.FinishedUtc?.ToString("O"),
+                OpponentName = state.Names[them],
                 MyTimeouts = state.Timeouts[me],
                 OpponentTimeouts = state.Timeouts[them]
             };

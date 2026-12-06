@@ -19,7 +19,7 @@ namespace FleetDuel.Application
         }
 
         public RulesSettings Rules { get; }
-        public string OpponentName { get; }
+        public string OpponentName { get; internal set; }
 
         public MatchPhase Phase { get; internal set; } = MatchPhase.Placement;
         public bool IsMyTurn { get; internal set; }

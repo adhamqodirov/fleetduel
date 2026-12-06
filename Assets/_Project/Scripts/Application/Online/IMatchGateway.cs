@@ -10,7 +10,7 @@ namespace FleetDuel.Application
     /// </summary>
     public interface IMatchGateway
     {
-        Task<OnlineMatchResponse> CreateMatchAsync(string lobbyId);
+        Task<OnlineMatchResponse> CreateMatchAsync(string lobbyId, string playerName);
         Task<OnlineMatchResponse> SubmitFleetAsync(string matchId, List<OnlineShip> ships);
         Task<OnlineMatchResponse> FireAsync(string matchId, int x, int y, string clientShotId);
         Task<OnlineMatchResponse> GetMatchViewAsync(string matchId);

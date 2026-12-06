@@ -167,7 +167,8 @@ namespace FleetDuel.Presentation
         public async void StartOnlineMatch(string lobbyId)
         {
             EndSession();
-            OnlineMatchSession session = await OnlineMatchSession.CreateAsync(Services.Online.Gateway, lobbyId, Rules, null);
+            OnlineMatchSession session = await OnlineMatchSession.CreateAsync(
+                Services.Online.Gateway, lobbyId, Rules, null, playerName: Services.Settings.Current.PlayerName);
             if (this == null)
             {
                 session?.Dispose();

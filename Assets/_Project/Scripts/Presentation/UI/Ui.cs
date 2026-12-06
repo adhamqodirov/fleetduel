@@ -160,6 +160,37 @@ namespace FleetDuel.Presentation.UI
             return button;
         }
 
+        /// <summary>A single-line text field (rounded box, centred text, optional localised placeholder).</summary>
+        public static TMP_InputField InputField(string name, Transform parent, Vector2 size, float fontSize, string placeholderKey, int characterLimit, float spacing = 0f)
+        {
+            Image field = Panel(name, parent, Palette.PanelLight, size.y * 0.3f, raycast: true);
+            field.rectTransform.sizeDelta = size;
+            RectTransform area = Rect("TextArea", field.rectTransform).Stretch(30f, 10f, 30f, 10f);
+            area.gameObject.AddComponent<RectMask2D>();
+
+            TextMeshProUGUI text = Text("Text", area, string.Empty, fontSize, Palette.Sand, TextAlignmentOptions.Center, bold: true);
+            text.characterSpacing = spacing;
+            text.rectTransform.Stretch();
+            TextMeshProUGUI placeholder = Text("Placeholder", area, string.Empty, fontSize * 0.65f, Palette.TextDim.WithAlpha(0.55f), TextAlignmentOptions.Center, bold: true);
+            placeholder.characterSpacing = spacing;
+            placeholder.rectTransform.Stretch();
+            if (placeholderKey != null)
+            {
+                placeholder.Localize(placeholderKey);
+            }
+
+            TMP_InputField input = field.gameObject.AddComponent<TMP_InputField>();
+            input.textViewport = area;
+            input.textComponent = text;
+            input.placeholder = placeholder;
+            input.characterLimit = characterLimit;
+            input.lineType = TMP_InputField.LineType.SingleLine;
+            input.richText = false;
+            input.caretColor = Palette.Teal;
+            input.selectionColor = Palette.Teal.WithAlpha(0.35f);
+            return input;
+        }
+
         public static void SetLabel(this Button button, string text)
         {
             var label = button.GetComponentInChildren<TextMeshProUGUI>();

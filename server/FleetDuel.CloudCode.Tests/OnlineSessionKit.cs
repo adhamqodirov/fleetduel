@@ -32,7 +32,7 @@ namespace FleetDuel.CloudCode.Tests
         public int FireCalls { get; private set; }
         public int ViewCalls { get; private set; }
 
-        public Task<OnlineMatchResponse> CreateMatchAsync(string lobbyId) => Call(() => _service.CreateMatchAsync(_player, lobbyId));
+        public Task<OnlineMatchResponse> CreateMatchAsync(string lobbyId, string playerName) => Call(() => _service.CreateMatchAsync(_player, lobbyId, playerName));
 
         public Task<OnlineMatchResponse> SubmitFleetAsync(string matchId, List<OnlineShip> ships)
         {

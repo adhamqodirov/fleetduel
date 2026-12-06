@@ -15,8 +15,8 @@ namespace FleetDuel.Infrastructure
     {
         public const string ModuleName = "SeaBattle";
 
-        public Task<OnlineMatchResponse> CreateMatchAsync(string lobbyId) =>
-            Call("CreateMatch", new Dictionary<string, object> { ["lobbyId"] = lobbyId });
+        public Task<OnlineMatchResponse> CreateMatchAsync(string lobbyId, string playerName) =>
+            Call("CreateMatch", new Dictionary<string, object> { ["lobbyId"] = lobbyId, ["playerName"] = playerName ?? string.Empty });
 
         public Task<OnlineMatchResponse> SubmitFleetAsync(string matchId, List<OnlineShip> ships) =>
             Call("SubmitFleet", new Dictionary<string, object> { ["matchId"] = matchId, ["ships"] = ships });

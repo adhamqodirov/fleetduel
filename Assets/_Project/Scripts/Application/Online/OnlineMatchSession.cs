@@ -68,9 +68,9 @@ namespace FleetDuel.Application
         /// <summary>Creates (or joins) the match for a full lobby and starts polling. Null when the server refuses.</summary>
         public static async Task<OnlineMatchSession> CreateAsync(
             IMatchGateway gateway, string lobbyId, RulesSettings rules, string opponentName,
-            Func<int, CancellationToken, Task> delay = null, int pollMs = 2000, int retryMs = 800)
+            Func<int, CancellationToken, Task> delay = null, int pollMs = 2000, int retryMs = 800, string playerName = null)
         {
-            OnlineMatchResponse response = await CallWithRetryAsync(() => gateway.CreateMatchAsync(lobbyId), delay, retryMs, CancellationToken.None);
+            OnlineMatchResponse response = await CallWithRetryAsync(() => gateway.CreateMatchAsync(lobbyId, playerName), delay, retryMs, CancellationToken.None);
             return Open(gateway, response, rules, opponentName, delay, pollMs, retryMs);
         }
 
@@ -342,6 +342,11 @@ namespace FleetDuel.Application
             if (TryParse(v.ServerNowUtc, out DateTime serverNow))
             {
                 clockOffset = now - serverNow; // add to server timestamps to express them in local time
+            }
+
+            if (!string.IsNullOrEmpty(v.OpponentName))
+            {
+                View.OpponentName = v.OpponentName;
             }
 
             View.IsMyTurn = v.Phase == "Battle" && v.YourTurn;

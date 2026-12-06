@@ -57,7 +57,7 @@ namespace FleetDuel.Presentation.Screens
             Ui.Button("Statistics", buttons, "", ButtonStyle.Ghost, new Vector2(760f, 120f),
                 () => App.OpenPopup<StatisticsPopup>(new Vector2(900f, 1180f), p => p.Build())).Localize("menu.statistics");
             Ui.Button("Settings", buttons, "", ButtonStyle.Ghost, new Vector2(760f, 120f),
-                () => App.OpenPopup<SettingsPopup>(new Vector2(900f, 1120f), p => p.Build(RefreshDifficulty))).Localize("menu.settings");
+                () => App.OpenPopup<SettingsPopup>(new Vector2(900f, 1380f), p => p.Build(RefreshDifficulty))).Localize("menu.settings");
 
             BuildLanguageButton();
 

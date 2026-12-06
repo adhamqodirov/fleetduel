@@ -51,6 +51,18 @@ namespace FleetDuel.CloudCode.Tests
         }
 
         [Fact]
+        public async Task OpponentNames_ArrivePerSeat()
+        {
+            var h = new MatchHarness();
+            var a = await OnlineMatchSession.CreateAsync(new InProcessGateway(h.Service, MatchHarness.Alice), MatchHarness.Lobby, Rules, null, Wait.Tick, 5, 1, "Alice");
+            var b = await OnlineMatchSession.CreateAsync(new InProcessGateway(h.Service, MatchHarness.Bob), MatchHarness.Lobby, Rules, null, Wait.Tick, 5, 1, "Bob");
+            Assert.Equal("Alice", b.View.OpponentName);
+            await Wait.UntilAsync(() => a.View.OpponentName == "Bob");
+            a.Dispose();
+            b.Dispose();
+        }
+
+        [Fact]
         public async Task Create_ForAStrangersLobby_ReturnsNull()
         {
             var h = new MatchHarness();

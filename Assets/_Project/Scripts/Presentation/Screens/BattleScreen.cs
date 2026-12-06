@@ -29,6 +29,7 @@ namespace FleetDuel.Presentation.Screens
         private Image _turnPill;
         private TextMeshProUGUI _turnLabel;
         private TextMeshProUGUI _hint;
+        private TextMeshProUGUI _versus;
         private TextMeshProUGUI _stats;
         private bool _animating;
         private bool _firing;
@@ -55,9 +56,11 @@ namespace FleetDuel.Presentation.Screens
             _turnLabel.characterSpacing = 4f;
             _turnLabel.rectTransform.Stretch();
 
-            TextMeshProUGUI opponent = Ui.Text("Opponent", Root, "", 30f, Palette.TextDim);
-            opponent.Localize(() => Loc.F("battle.vs", OpponentDisplayName()));
-            opponent.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(40f, -170f), new Vector2(600f, 44f), new Vector2(0.5f, 0.5f));
+            _versus = Ui.Text("Opponent", Root, "", 30f, Palette.TextDim);
+            _versus.enableAutoSizing = true;
+            _versus.fontSizeMax = 30f;
+            _versus.fontSizeMin = 20f;
+            _versus.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(40f, -170f), new Vector2(760f, 44f), new Vector2(0.5f, 0.5f));
 
             _enemy = BoardView.Create(Root, "EnemyBoard", _view.Rules.GridSize, EnemyBoardSize, labels: true);
             _enemy.Rect.Place(new Vector2(0.5f, 1f), new Vector2(0f, -210f), new Vector2(EnemyBoardSize, EnemyBoardSize), new Vector2(0.5f, 1f));
@@ -345,6 +348,8 @@ namespace FleetDuel.Presentation.Screens
 
         // ---------- HUD ----------
 
+        internal static string PlayerDisplayName(App app) => app.Services.Settings.Current.PlayerName;
+
         internal static string ShipName(ShipType type) => Loc.T("ship." + type.Id);
 
         private string OpponentDisplayName()
@@ -376,6 +381,7 @@ namespace FleetDuel.Presentation.Screens
                 return;
             }
 
+            _versus.text = Loc.F("battle.vs", PlayerDisplayName(App), OpponentDisplayName());
             bool finished = _view.Phase == MatchPhase.Finished;
             bool myTurn = !finished && _view.IsMyTurn && !_animating && _queue.Count == 0;
             bool theirTurn = !finished && !_view.IsMyTurn;

@@ -39,6 +39,7 @@ namespace FleetDuel.Presentation.Screens
         private bool _dockHintShown;
         private bool _leaving;
         private RectTransform _waiting;
+        private TextMeshProUGUI _subtitle;
 
         private ShipView _dragging;
         private Vector3 _grabLocal;
@@ -61,7 +62,17 @@ namespace FleetDuel.Presentation.Screens
             title.fontSizeMax = 58f;
             title.fontSizeMin = 36f;
             title.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(40f, -95f), new Vector2(800f, 80f), new Vector2(0.5f, 0.5f));
-            TextMeshProUGUI subtitle = Ui.Text("Subtitle", Root, "", 32f, Palette.TextDim).Localize("place.hint");
+            TextMeshProUGUI subtitle = Ui.Text("Subtitle", Root, "", 32f, Palette.TextDim);
+            if (session is OnlineMatchSession)
+            {
+                _subtitle = subtitle;
+                RefreshSubtitle();
+            }
+            else
+            {
+                subtitle.Localize("place.hint");
+            }
+
             subtitle.enableAutoSizing = true;
             subtitle.fontSizeMax = 32f;
             subtitle.fontSizeMin = 20f;
@@ -110,12 +121,26 @@ namespace FleetDuel.Presentation.Screens
         }
 
         // Online: the opponent finished placing (battle starts) or left (match over) while we were here.
+        // Online: "You vs Opponent" so players see who they face; the opponent's name may arrive after they joined.
+        private void RefreshSubtitle()
+        {
+            if (_subtitle == null)
+            {
+                return;
+            }
+
+            string opponent = string.IsNullOrEmpty(_session.View.OpponentName) ? Loc.T("battle.opponent") : _session.View.OpponentName;
+            _subtitle.text = Loc.F("battle.vs", App.Services.Settings.Current.PlayerName, opponent);
+        }
+
         private void OnSessionChanged(MatchView view)
         {
             if (this == null || _leaving)
             {
                 return;
             }
+
+            RefreshSubtitle();
 
             if (view.Phase == MatchPhase.Battle)
             {
@@ -502,7 +527,11 @@ namespace FleetDuel.Presentation.Screens
             }
         }
 
-        protected override void OnLanguageChanged() => UpdateStatus();
+        protected override void OnLanguageChanged()
+        {
+            UpdateStatus();
+            RefreshSubtitle();
+        }
 
         public override void OnBack() => App.ShowMenu();
     }

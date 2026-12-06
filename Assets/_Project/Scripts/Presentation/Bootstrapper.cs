@@ -23,7 +23,20 @@ namespace FleetDuel.Presentation
 
             var services = new AppServices(gameObject);
             InitLanguage(services);
+            InitPlayerName(services);
             gameObject.AddComponent<App>().Init(services);
+        }
+
+        private static void InitPlayerName(AppServices services)
+        {
+            GameSettings settings = services.Settings.Current;
+            if (PlayerNames.Clean(settings.PlayerName) != null)
+            {
+                return;
+            }
+
+            settings.PlayerName = PlayerNames.Generate(Random.Range(0, 9000));
+            services.Settings.Save();
         }
 
         private static void InitLanguage(AppServices services)

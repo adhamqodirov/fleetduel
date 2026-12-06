@@ -34,8 +34,17 @@ namespace FleetDuel.Presentation.Screens
             reason.fontSizeMin = 24f;
             reason.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0f, -510f), new Vector2(1000f, 60f), new Vector2(0.5f, 0.5f));
 
+            string opponentName = session is LocalMatchSession
+                ? Loc.T(view.OpponentName.StartsWith("Rookie") ? "battle.botEasy" : "battle.bot")
+                : (string.IsNullOrEmpty(view.OpponentName) ? Loc.T("battle.opponent") : view.OpponentName);
+            TextMeshProUGUI names = Ui.Text("Names", Root, Loc.F("battle.vs", App.Services.Settings.Current.PlayerName, opponentName), 34f, Palette.TextDim);
+            names.enableAutoSizing = true;
+            names.fontSizeMax = 34f;
+            names.fontSizeMin = 22f;
+            names.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0f, -562f), new Vector2(1000f, 44f), new Vector2(0.5f, 0.5f));
+
             Image card = Ui.Panel("Card", Root, Palette.Panel.WithAlpha(0.92f), 40f);
-            card.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0f, -600f), new Vector2(880f, 520f), new Vector2(0.5f, 1f));
+            card.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0f, -620f), new Vector2(880f, 520f), new Vector2(0.5f, 1f));
 
             int enemySunk = view.EnemyGrid.SunkShips.Count;
             int total = view.Rules.Fleet.Count;

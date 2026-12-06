@@ -131,28 +131,9 @@ namespace FleetDuel.Presentation.Screens
             TextMeshProUGUI prompt = Ui.Text("Prompt", _join, "", 42f, Palette.Sand, TextAlignmentOptions.Center).Localize("online.enterCode");
             prompt.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0f, -380f), new Vector2(960f, 60f), new Vector2(0.5f, 0.5f));
 
-            Image field = Ui.Panel("Field", _join, Palette.PanelLight, 44f, raycast: true);
-            field.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0f, -470f), new Vector2(760f, 160f), new Vector2(0.5f, 1f));
-            RectTransform area = Ui.Rect("TextArea", field.rectTransform).Stretch(30f, 10f, 30f, 10f);
-            area.gameObject.AddComponent<RectMask2D>();
-
-            TextMeshProUGUI text = Ui.Text("Text", area, string.Empty, 88f, Palette.Sand, TextAlignmentOptions.Center, bold: true);
-            text.characterSpacing = 14f;
-            text.rectTransform.Stretch();
-            TextMeshProUGUI placeholder = Ui.Text("Placeholder", area, "", 56f, Palette.TextDim.WithAlpha(0.55f), TextAlignmentOptions.Center, bold: true).Localize("online.codeHint");
-            placeholder.characterSpacing = 14f;
-            placeholder.rectTransform.Stretch();
-
-            _input = field.gameObject.AddComponent<TMP_InputField>();
-            _input.textViewport = area;
-            _input.textComponent = text;
-            _input.placeholder = placeholder;
-            _input.characterLimit = 8;
-            _input.lineType = TMP_InputField.LineType.SingleLine;
+            _input = Ui.InputField("Field", _join, new Vector2(760f, 160f), 88f, "online.codeHint", 8, 14f);
+            _input.GetComponent<RectTransform>().Place(new Vector2(0.5f, 1f), new Vector2(0f, -470f), new Vector2(760f, 160f), new Vector2(0.5f, 1f));
             _input.contentType = TMP_InputField.ContentType.Alphanumeric;
-            _input.richText = false;
-            _input.caretColor = Palette.Teal;
-            _input.selectionColor = Palette.Teal.WithAlpha(0.35f);
             _input.onValidateInput += (_, __, c) => char.ToUpperInvariant(c);
             _input.onSubmit.AddListener(_ => JoinRoom());
 

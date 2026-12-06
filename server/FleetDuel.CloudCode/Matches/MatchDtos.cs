@@ -58,6 +58,8 @@ namespace FleetDuel.CloudCode.Matches
 
         public string BattleStartedUtc { get; set; }
         public string FinishedUtc { get; set; }
+        /// <summary>The opponent's display name (sanitised by the server), or null if they sent none.</summary>
+        public string OpponentName { get; set; }
         public int MyTimeouts { get; set; }
         public int OpponentTimeouts { get; set; }
     }

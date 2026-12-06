@@ -24,8 +24,8 @@ namespace FleetDuel.CloudCode
         }
 
         [CloudCodeFunction("CreateMatch")]
-        public Task<MatchResponse> CreateMatch(IExecutionContext context, string lobbyId) =>
-            Run(() => Service(context).CreateMatchAsync(context.PlayerId, lobbyId));
+        public Task<MatchResponse> CreateMatch(IExecutionContext context, string lobbyId, string playerName) =>
+            Run(() => Service(context).CreateMatchAsync(context.PlayerId, lobbyId, playerName));
 
         [CloudCodeFunction("SubmitFleet")]
         public Task<MatchResponse> SubmitFleet(IExecutionContext context, string matchId, List<ShipDto> ships) =>

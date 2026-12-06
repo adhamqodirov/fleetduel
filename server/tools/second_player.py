@@ -86,7 +86,7 @@ def log(*a):
 
 def play(p, match_id, mode, seed):
     rng = random.Random(seed)
-    resp = p.call("CreateMatch", lobbyId=match_id)
+    resp = p.call("CreateMatch", lobbyId=match_id, playerName="Script Bot %d" % seed)
     log("CreateMatch:", g(resp, "Error"), g(g(resp, "View"), "Phase"))
     resp = p.call("SubmitFleet", matchId=match_id, ships=random_fleet(rng))
     log("SubmitFleet:", g(resp, "Error"))

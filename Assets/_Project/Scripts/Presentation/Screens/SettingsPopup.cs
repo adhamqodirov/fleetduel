@@ -15,6 +15,7 @@ namespace FleetDuel.Presentation.Screens
         private Button _normal;
         private Button _english;
         private Button _russian;
+        private TMP_InputField _name;
 
         public void Build(Action changed)
         {
@@ -25,12 +26,19 @@ namespace FleetDuel.Presentation.Screens
             title.characterSpacing = 6f;
             title.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0f, -90f), new Vector2(800f, 90f), new Vector2(0.5f, 0.5f));
 
-            Row("settings.sound", -240f, settings.SoundEnabled, value =>
+            TextMeshProUGUI nameLabel = Ui.Text("NameLabel", Panel, "", 44f, Palette.Sand, TextAlignmentOptions.Left).Localize("settings.name");
+            nameLabel.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0f, -210f), new Vector2(740f, 70f), new Vector2(0.5f, 0.5f));
+            _name = Ui.InputField("Name", Panel, new Vector2(740f, 110f), 50f, null, PlayerNames.MaxLength);
+            _name.GetComponent<RectTransform>().Place(new Vector2(0.5f, 1f), new Vector2(0f, -310f), new Vector2(740f, 110f), new Vector2(0.5f, 0.5f));
+            _name.text = settings.PlayerName;
+            _name.onEndEdit.AddListener(CommitName);
+
+            Row("settings.sound", -450f, settings.SoundEnabled, value =>
             {
                 settings.SoundEnabled = value;
                 Save();
             });
-            Row("settings.vibration", -380f, settings.VibrationEnabled, value =>
+            Row("settings.vibration", -580f, settings.VibrationEnabled, value =>
             {
                 settings.VibrationEnabled = value;
                 Save();
@@ -41,10 +49,10 @@ namespace FleetDuel.Presentation.Screens
             });
 
             TextMeshProUGUI label = Ui.Text("BotLabel", Panel, "", 44f, Palette.Sand, TextAlignmentOptions.Left).Localize("settings.botDifficulty");
-            label.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0f, -510f), new Vector2(740f, 70f), new Vector2(0.5f, 0.5f));
+            label.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0f, -710f), new Vector2(740f, 70f), new Vector2(0.5f, 0.5f));
 
             RectTransform segment = Ui.Rect("Difficulty", Panel);
-            segment.Place(new Vector2(0.5f, 1f), new Vector2(0f, -620f), new Vector2(740f, 110f), new Vector2(0.5f, 0.5f));
+            segment.Place(new Vector2(0.5f, 1f), new Vector2(0f, -820f), new Vector2(740f, 110f), new Vector2(0.5f, 0.5f));
             _easy = Ui.Button("Easy", segment, "", ButtonStyle.Ghost, new Vector2(360f, 110f), () => SetDifficulty(BotDifficulty.Easy), 40f).Localize("difficulty.easy.caps");
             _easy.GetComponent<RectTransform>().Place(new Vector2(0f, 0.5f), Vector2.zero, new Vector2(360f, 110f), new Vector2(0f, 0.5f));
             _normal = Ui.Button("Normal", segment, "", ButtonStyle.Ghost, new Vector2(360f, 110f), () => SetDifficulty(BotDifficulty.Normal), 40f).Localize("difficulty.normal.caps");
@@ -52,10 +60,10 @@ namespace FleetDuel.Presentation.Screens
             HighlightDifficulty();
 
             TextMeshProUGUI languageLabel = Ui.Text("LanguageLabel", Panel, "", 44f, Palette.Sand, TextAlignmentOptions.Left).Localize("settings.language");
-            languageLabel.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0f, -770f), new Vector2(740f, 70f), new Vector2(0.5f, 0.5f));
+            languageLabel.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0f, -970f), new Vector2(740f, 70f), new Vector2(0.5f, 0.5f));
 
             RectTransform languages = Ui.Rect("Languages", Panel);
-            languages.Place(new Vector2(0.5f, 1f), new Vector2(0f, -880f), new Vector2(740f, 110f), new Vector2(0.5f, 0.5f));
+            languages.Place(new Vector2(0.5f, 1f), new Vector2(0f, -1080f), new Vector2(740f, 110f), new Vector2(0.5f, 0.5f));
             _english = Ui.Button("English", languages, "ENGLISH", ButtonStyle.Ghost, new Vector2(360f, 110f), () => App.SetLanguage(Language.English), 40f);
             _english.GetComponent<RectTransform>().Place(new Vector2(0f, 0.5f), Vector2.zero, new Vector2(360f, 110f), new Vector2(0f, 0.5f));
             _russian = Ui.Button("Russian", languages, "РУССКИЙ", ButtonStyle.Ghost, new Vector2(360f, 110f), () => App.SetLanguage(Language.Russian), 40f);
@@ -65,6 +73,16 @@ namespace FleetDuel.Presentation.Screens
 
             Button close = Ui.Button("Close", Panel, "", ButtonStyle.Primary, new Vector2(500f, 130f), Close).Localize("common.done");
             close.GetComponent<RectTransform>().Place(new Vector2(0.5f, 0f), new Vector2(0f, 100f), new Vector2(500f, 130f), new Vector2(0.5f, 0.5f));
+        }
+
+        // Keeps the old name when the new one is empty after cleaning.
+        private void CommitName(string text)
+        {
+            GameSettings settings = App.Services.Settings.Current;
+            string cleaned = PlayerNames.Clean(text) ?? PlayerNames.Clean(settings.PlayerName) ?? PlayerNames.Generate(UnityEngine.Random.Range(0, 9000));
+            settings.PlayerName = cleaned;
+            _name.text = cleaned;
+            Save();
         }
 
         private void Row(string key, float y, bool value, Action<bool> changed)
@@ -100,7 +118,14 @@ namespace FleetDuel.Presentation.Screens
             Paint(_russian, Loc.Current == Language.Russian);
         }
 
-        protected override void OnClosing() => Loc.Changed -= HighlightLanguage;
+        protected override void OnClosing()
+        {
+            Loc.Changed -= HighlightLanguage;
+            if (_name != null)
+            {
+                CommitName(_name.text);
+            }
+        }
 
         private static void Paint(Button button, bool selected)
         {

@@ -15,5 +15,8 @@ namespace FleetDuel.Application
         public bool LanguageChosen;
 
         public Language Language = Language.English;
+
+        /// <summary>Display name shown to opponents; generated on first launch, editable in Settings.</summary>
+        public string PlayerName = string.Empty;
     }
 }

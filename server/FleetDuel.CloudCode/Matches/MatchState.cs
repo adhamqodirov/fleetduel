@@ -32,6 +32,9 @@ namespace FleetDuel.CloudCode.Matches
     {
         public string Id { get; set; }
         public string[] Players { get; set; } = new string[2];
+
+        /// <summary>Display names, same order as <see cref="Players"/>; null until the player sends one.</summary>
+        public string[] Names { get; set; } = new string[2];
         public string Phase { get; set; } = PhaseNames.Placement;
         public int FirstPlayer { get; set; }
         public int Current { get; set; }
