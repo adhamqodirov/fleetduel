@@ -10,11 +10,9 @@ namespace FleetDuel.Presentation.UI
         public static readonly Color Panel = Hex(0x0E2647);
         public static readonly Color PanelLight = Hex(0x17375F);
         public static readonly Color Water = Hex(0x14426F);
-        public static readonly Color WaterAlt = Hex(0x174A7A);
         public static readonly Color GridLine = Hex(0x2EC4B6, 0.35f);
         public static readonly Color Frame = Hex(0x0A1F3C);
         public static readonly Color Teal = Hex(0x2EC4B6);
-        public static readonly Color TealDark = Hex(0x1B8C82);
         public static readonly Color Sand = Hex(0xF4E9D8);
         public static readonly Color White = Color.white;
         public static readonly Color TextDim = Hex(0x9FB3C8);
@@ -25,10 +23,6 @@ namespace FleetDuel.Presentation.UI
         public static readonly Color Miss = Hex(0xA8DADC);
         public static readonly Color Gold = Hex(0xFFC857);
         public static readonly Color Fire = Hex(0xFF8C42);
-        public static readonly Color ShipHull = Hex(0xC9D3DF);
-        public static readonly Color ShipDeck = Hex(0x8597AE);
-        public static readonly Color ShipSunkHull = Hex(0x7A3340);
-        public static readonly Color ShipSunkDeck = Hex(0x4A1C26);
         public static readonly Color ValidPreview = Hex(0x2EC4B6, 0.45f);
         public static readonly Color InvalidPreview = Hex(0xE63946, 0.55f);
         public static readonly Color Dimmer = new Color(0.01f, 0.04f, 0.09f, 0.72f);

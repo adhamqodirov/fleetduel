@@ -256,8 +256,6 @@ namespace FleetDuel.Presentation.Board
 
         // ---------- markers ----------
 
-        public MarkerKind GetMarker(Coord cell) => _markerKinds[cell.X, cell.Y];
-
         public void SetMarker(Coord cell, MarkerKind kind, bool animate)
         {
             if (!cell.IsInside(GridSize) || _markerKinds[cell.X, cell.Y] == kind)

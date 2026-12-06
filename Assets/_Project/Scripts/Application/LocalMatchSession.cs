@@ -53,8 +53,6 @@ namespace FleetDuel.Application
         public MatchView View { get; }
         public BotDifficulty Difficulty { get; }
 
-        public bool IsPaused => _paused;
-
         /// <summary>Holds the bot (bot mode only has a pause menu). The player cannot fire while paused either.</summary>
         public void SetPaused(bool paused) => _paused = paused;
 

@@ -33,19 +33,6 @@ namespace FleetDuel.Infrastructure
         public Task<OnlineMatchResponse> ForfeitAsync(string matchId) =>
             Call("Forfeit", new Dictionary<string, object> { ["matchId"] = matchId });
 
-        /// <summary>The spike endpoint: proves sign-in, deployment and the shared Core on the server.</summary>
-        public async Task<string> PingAsync()
-        {
-            try
-            {
-                return await CloudCodeService.Instance.CallModuleEndpointAsync(ModuleName, "Ping", new Dictionary<string, object>());
-            }
-            catch (Exception exception)
-            {
-                throw new GatewayException(exception.Message, exception);
-            }
-        }
-
         private static async Task<OnlineMatchResponse> Call(string function, Dictionary<string, object> args)
         {
             try

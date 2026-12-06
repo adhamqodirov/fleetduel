@@ -1,5 +1,4 @@
 using System;
-using FleetDuel.Application;
 using FleetDuel.Presentation.UI;
 using TMPro;
 using UnityEngine;
