@@ -8,7 +8,7 @@ namespace FleetDuel.Editor
     public static class ProjectConfigurator
     {
         public const string CompanyName = "AdhamQodirov";
-        public const string ProductName = "Fleet Duel";
+        public const string ProductName = "Sea Battle";
         public const string PackageId = "com.adhamqodirov.fleetduel";
         public const string Version = "0.1.0";
         public const int VersionCode = 1;
@@ -32,8 +32,7 @@ namespace FleetDuel.Editor
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
             PlayerSettings.Android.useCustomKeystore = false;
 
-            Texture2D icon = IconGenerator.GenerateAndImport();
-            PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any);
+            IconGenerator.GenerateAndApply();
 
             AssetDatabase.SaveAssets();
             Debug.Log($"[FleetDuel] Player settings applied: {ProductName} {Version} ({PackageId}), IL2CPP ARM64, portrait, " +

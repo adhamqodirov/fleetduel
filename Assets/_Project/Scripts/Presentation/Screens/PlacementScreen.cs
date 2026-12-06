@@ -103,6 +103,11 @@ namespace FleetDuel.Presentation.Screens
             {
                 ShipView view = ShipView.Create(_dock, type, _board.CellSize, Orientation.Horizontal, raycast: true);
                 view.Rect.localScale = Vector3.one * scale;
+                // Generous invisible touch pad around the (small) dock ship so a finger can grab it easily.
+                Image pad = Ui.Image("TouchPad", view.Rect, Sprites.White, Color.clear, raycast: true);
+                pad.rectTransform.Place(new Vector2(0.5f, 0.5f), Vector2.zero,
+                    new Vector2(type.Length * _board.CellSize + _board.CellSize * 0.5f, _board.CellSize * 1.7f), new Vector2(0.5f, 0.5f));
+                pad.rectTransform.anchorMin = pad.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
                 ShipDragHandler handler = view.gameObject.AddComponent<ShipDragHandler>();
                 handler.BeginDrag = OnBeginDrag;
                 handler.Drag = OnDrag;

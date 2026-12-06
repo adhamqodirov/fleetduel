@@ -71,39 +71,15 @@ namespace FleetDuel.Presentation.Screens
         private static void BuildEmblem(RectTransform logo)
         {
             RectTransform emblem = Ui.Rect("Emblem", logo);
-            emblem.Place(new Vector2(0.5f, 1f), new Vector2(0f, 0f), new Vector2(300f, 300f), new Vector2(0.5f, 1f));
+            emblem.Place(new Vector2(0.5f, 1f), new Vector2(0f, 0f), new Vector2(380f, 380f), new Vector2(0.5f, 1f));
 
-            Image glow = Ui.Image("Glow", emblem, Sprites.SoftCircle, Palette.Teal.WithAlpha(0.25f));
-            glow.rectTransform.Place(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(460f, 460f));
-            Image disc = Ui.Image("Disc", emblem, Sprites.Circle, Palette.Panel);
-            disc.rectTransform.Stretch();
-            Image ring = Ui.Image("Ring", emblem, Sprites.Ring, Palette.Teal);
-            ring.rectTransform.Stretch();
+            Image glow = Ui.Image("Glow", emblem, Sprites.SoftCircle, Palette.Teal.WithAlpha(0.3f));
+            glow.rectTransform.Place(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(560f, 560f));
+            Image hero = Ui.Image("Hero", emblem, HeroArt.Hero, Color.white);
+            hero.rectTransform.Stretch();
 
-            // Crosshair.
-            for (int i = 0; i < 2; i++)
-            {
-                Image line = Ui.Image("Line", emblem, Sprites.White, Palette.Teal.WithAlpha(0.5f));
-                line.rectTransform.Place(new Vector2(0.5f, 0.5f), Vector2.zero, i == 0 ? new Vector2(250f, 4f) : new Vector2(4f, 250f));
-            }
-
-            // Little ship silhouette.
-            Image hull = Ui.Image("Hull", emblem, Sprites.Circle, Palette.ShipHull).MakePill(54f);
-            hull.rectTransform.Place(new Vector2(0.5f, 0.5f), new Vector2(0f, -30f), new Vector2(190f, 54f));
-            Image tower = Ui.Panel("Tower", emblem, Palette.ShipHull, 10f);
-            tower.rectTransform.Place(new Vector2(0.5f, 0.5f), new Vector2(-10f, 8f), new Vector2(60f, 40f));
-            Image deck = Ui.Image("Deck", emblem, Sprites.Circle, Palette.ShipDeck).MakePill(14f);
-            deck.rectTransform.Place(new Vector2(0.5f, 0.5f), new Vector2(0f, -30f), new Vector2(130f, 14f));
-
-            // Hit marker.
-            Image hitGlow = Ui.Image("HitGlow", emblem, Sprites.SoftCircle, Palette.Fire.WithAlpha(0.8f));
-            hitGlow.rectTransform.Place(new Vector2(0.5f, 0.5f), new Vector2(70f, 70f), new Vector2(110f, 110f));
-            hitGlow.gameObject.AddComponent<Board.Flicker>();
-            Image cross = Ui.Image("Cross", emblem, Sprites.Cross, Palette.Hit);
-            cross.rectTransform.Place(new Vector2(0.5f, 0.5f), new Vector2(70f, 70f), new Vector2(70f, 70f));
-
-            // Slow rotating ring.
-            TweenRunner.Run(1e6f, t => ring.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -Time.time * 12f), Ease.Linear, null, ring);
+            // The explosion pulses gently, like the cannon just fired.
+            TweenRunner.Run(1e6f, t => emblem.localScale = Vector3.one * (1f + Mathf.Sin(Time.time * 1.6f) * 0.015f), Ease.Linear, null, emblem);
         }
 
         private void RefreshDifficulty()

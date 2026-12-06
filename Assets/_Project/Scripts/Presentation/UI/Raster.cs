@@ -144,6 +144,30 @@ namespace FleetDuel.Presentation.UI
             return (k - 1f) * Mathf.Min(rx, ry);
         }
 
+        /// <summary>Signed distance to a simple polygon (negative inside).</summary>
+        public static float Polygon(float x, float y, Vector2[] points)
+        {
+            float best = float.MaxValue;
+            bool inside = false;
+            int n = points.Length;
+            for (int i = 0, j = n - 1; i < n; j = i++)
+            {
+                Vector2 a = points[i], b = points[j];
+                float bax = b.x - a.x, bay = b.y - a.y;
+                float pax = x - a.x, pay = y - a.y;
+                float h = Mathf.Clamp01((pax * bax + pay * bay) / (bax * bax + bay * bay));
+                float dx = pax - bax * h, dy = pay - bay * h;
+                best = Mathf.Min(best, dx * dx + dy * dy);
+                if ((a.y > y) != (b.y > y) && x < (b.x - a.x) * (y - a.y) / (b.y - a.y) + a.x)
+                {
+                    inside = !inside;
+                }
+            }
+
+            float d = Mathf.Sqrt(best);
+            return inside ? -d : d;
+        }
+
         /// <summary>Distance to a segment, minus half the thickness.</summary>
         public static float Segment(float x, float y, float ax, float ay, float bx, float by, float thickness)
         {
