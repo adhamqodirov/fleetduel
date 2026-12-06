@@ -23,14 +23,17 @@ Milestones in order. Tick items when done; details live in PROGRESS.md.
 
 ## M3 — UGS spike (auth + hello-world Cloud Code)
 - [x] B0: .NET 8 SDK, UGS packages, `server/` module compiling shared Core + xUnit tests
-- [ ] B1: owner links project & enables services (manual)
-- [ ] B2: anonymous sign-in + deploy module + call `Ping` from the client
+- [x] B1: project linked, Auth/Lobby/Cloud Code/Cloud Save usable (verified from the Editor and the scripted client)
+- [x] B2: anonymous sign-in, module deployed, `Ping` and match endpoints called
 
 ## M4 — Online PvP
-- [ ] _TBD_
+- [x] Server: MatchService, Cloud Save state, lazy timeouts, 59 xUnit tests, deployed (module SeaBattle)
+- [x] Client: OnlineMatchSession, Lobby quick match + friend room code, resume, reconnecting state
+- [x] Two-player test matrix against the real services with the scripted second player (quick match, friend code, win, lose, forfeit, timeout, resume); real-phone background test pending
 
 ## M5 — Polish (animation, VFX, SFX, haptics)
 - [ ] _TBD_ (most juice landed in M2)
 
 ## M6 — Release (APK, demo video, README)
-- [ ] _TBD_
+- [x] v1.0.0 APK, README, tag `v1.0.0`
+- [ ] Demo video

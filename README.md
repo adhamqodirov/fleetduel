@@ -1,28 +1,26 @@
-# Fleet Duel
+# Sea Battle (Fleet Duel)
 
-A polished, mobile-first Battleship for Android. You place your fleet, then trade shots with an opponent on a
-hidden grid. Offline play against a bot is complete; online PvP (with the server as referee) is in progress.
+A polished, mobile-first Battleship for Android, in **Russian and English**. Place your fleet, then trade shots
+with a bot or a real opponent online. The server is the referee for online matches.
 
-> Status: **offline game playable** (vs Bot). Online PvP: in progress, see [ROADMAP](docs/ROADMAP.md).
+> Status: **v1.0.0**: offline vs Bot and online PvP (quick match and friend room code) are both playable.
 
 ## Features
 
 - **vs Bot**, with two difficulties:
   - *Easy*: random shots.
   - *Normal*: hunt & target. It hunts on a parity grid sized to the smallest remaining ship, then follows a line of hits until the ship sinks.
-- **Fleet placement**:
-  - Drag ships onto the grid and tap a ship to rotate it.
-  - The drop preview shows red for an invalid spot, and the ship snaps back.
-  - Auto-place and Clear buttons.
-- **Rules** (GAME_DESIGN.md §3): 10×10 grid, fleet 5-4-3-3-2. Ships may not touch, including diagonally. A hit earns an extra shot.
-- **Feedback**:
-  - Shells fly to the target, with a splash on a miss and an explosion with screen shake on a hit.
-  - A sunk ship is revealed, and the water around it is marked automatically.
-  - Synthesised sound effects and Android haptics.
+- **Online PvP** (Unity Gaming Services):
+  - *Quick match*: join an open lobby or open one and wait.
+  - *Play with a friend*: create a private room, tell the 6-character code, the friend enters it.
+  - Server-authoritative: Cloud Code module `SeaBattle` validates every move; the opponent's fleet is never sent to the client, only ships once sunk.
+  - 30 s turns, 3 timeouts = forfeit; "Resume" on the menu returns to an active match; a "Reconnecting..." state instead of a frozen screen; leaving a match counts as a forfeit.
+- **Russian / English**: chosen from the device language on first run, switchable on the menu and in Settings. Name on the home screen: «Морской бой» (Russian devices) / "Sea Battle".
+- **Fleet placement**: drag ships onto the grid, tap a ship to rotate it, red preview for invalid spots, Auto-place and Clear.
+- **Rules**: 10×10 grid, fleet 5-4-3-3-2. Ships may not touch, including diagonally. A hit earns an extra shot.
+- **Look and feel**: painted ship sprites, animated sea shader, shells, splashes, fire and smoke, sunk wrecks, screen shake, synthesised sound effects and Android haptics.
 - **Result screen** with accuracy, shots, hits and duration. **Statistics** are kept on the device.
-- **Settings**: sound, vibration and bot difficulty.
-- Portrait layout that respects the safe area and fits screens from 16:9 to 20:9 (and tablets).
-- **No imported art or audio.** Sprites, the app icon and all sound effects are generated in code.
+- Portrait layout that respects the safe area (16:9 to 20:9 and tablets).
 
 ## Requirements
 
@@ -40,14 +38,27 @@ hidden grid. Offline play against a bot is complete; online PvP (with the server
 
 1. Choose **Tools → FleetDuel → Build Android APK**.
 2. The menu item applies the player settings and generates the app icon. It then builds `Builds/FleetDuel.apk` with IL2CPP for ARM64, signed with the debug keystore. `Builds/` is git-ignored.
-   - Settings: company `AdhamQodirov`, product `Fleet Duel`, package `com.adhamqodirov.fleetduel`, portrait only.
+   - Settings: company `AdhamQodirov`, product `Sea Battle` (Russian label «Морской бой» via a generated `values-ru` resource), package `com.adhamqodirov.fleetduel`, version 1.0.0, portrait only.
    - **Tools → FleetDuel → Apply Player Settings** applies only the settings, without building.
 3. Install it on a phone: `adb install -r Builds/FleetDuel.apk`. Or copy the APK to the phone and open it, which needs "Install unknown apps" allowed for your file manager.
 
+## Online setup (UGS)
+
+The project is linked to a Unity Gaming Services project (Authentication anonymous, Lobby, Cloud Code, Cloud Save).
+To deploy the server module after changing `server/`:
+
+1. Install the .NET 9 SDK and set **Edit → Preferences → Cloud Code → .NET path**.
+2. Open **Window → Deployment**, select the environment, and deploy `Assets/_Project/Server/FleetDuel.ccmr`.
+3. Server tests: `cd server && dotnet test FleetDuel.Server.sln`.
+4. `server/tools/second_player.py <PROJECT_ID> host|join CODE|quick [--mode play|idle|forfeit]` is a scripted second player for testing online matches without a second phone.
+
+To test online with two phones, install the APK on both and either press **Play online → Quick match** on both, or create a room on one phone and enter its code on the other.
+
 ## Running the tests
 
-Open **Window → General → Test Runner → EditMode → Run All**. Or, with MCP for Unity, run the
-`FleetDuel.Tests.EditMode` assembly. The tests cover the Core rules, the bots and full bot matches.
+Server: `cd server && dotnet test FleetDuel.Server.sln` (59 tests: match rules on the server, the online session, shared Core).
+
+Unity: **Window → General → Test Runner → EditMode → Run All** (89 tests: Core rules, bots, localization, application layer).
 
 ## Architecture (short)
 
@@ -57,17 +68,22 @@ Full write-up: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 Assets/_Project/Scripts/
 ├── Core/            pure C# rules (noEngineReferences) – shared with the future Cloud Code module
 │   └── Bot/         Easy / Normal bot strategies
-├── Application/     IMatchSession, LocalMatchSession, GameFlow, settings & stats models (engine-free)
-├── Infrastructure/  PlayerPrefs settings, JSON statistics, synthesised audio, Android haptics
+├── Application/     IMatchSession, LocalMatchSession, OnlineMatchSession, Loc/Strings (RU/EN), settings & stats (engine-free)
+├── Infrastructure/  PlayerPrefs settings, JSON statistics, audio, haptics, UGS client (Auth, Lobby, Cloud Code)
 └── Presentation/    Bootstrapper (composition root), App (navigation), screens, board views, tweens, effects
 Assets/_Project/Editor/   scene builder, player settings + icon generator, APK build
 Assets/_Project/Tests/EditMode/
+server/                   Cloud Code module (net9.0) + xUnit tests + tools/second_player.py
 ```
 
-- **Rules live in pure C#.** Core and Application never reference `UnityEngine`. They are unit-tested in EditMode, and the server can compile the same Core files.
+- **Rules live in pure C#.** Core and Application never reference `UnityEngine`. They are unit-tested in EditMode, and the the Cloud Code module compiles the same Core files.
 - **The battle screen talks to `IMatchSession`.** It doesn't know whether the opponent is a bot or a remote player. Shot results arrive as events and are animated one at a time.
 - **No prefabs or hand-edited scenes.** One Boot scene holds a camera and the `Bootstrapper`. Every screen is built from code with small uGUI helpers.
-- **No third-party runtime packages.** A small in-house tween runner drives the animations, and effects are pooled.
+- **Tech stack:** Unity 6.3 (URP 2D, uGUI + TMP, Input System), C#; UGS Authentication, Lobby, Cloud Code, Cloud Save; .NET 9 for the module. A small in-house tween runner drives the animations.
+
+## Asset credits
+
+No third-party art or audio is used. Sprites, the app icon, the sea shader and sound effects are generated in code. The font is Liberation Sans (SIL Open Font License 1.1), bundled with TextMesh Pro.
 
 ## Screenshots
 
@@ -81,7 +97,12 @@ _Placeholder: menu, placement, battle and result screenshots go here._
 - [Progress log](docs/PROGRESS.md)
 - [Handoff notes](docs/HANDOFF.md)
 
+## Known limitations
+
+- Online matches need a connection; there is no rematch button online and no chat.
+- Matches are anonymous (no names or ranking).
+- Background/resume was tested through session resume, not yet on a real phone.
+
 ## Possible extensions
 
-Chat, friends, ranked rating, leaderboards, cosmetics, special weapons, and a "play with a friend" room code
-(see GAME_DESIGN.md §9).
+Chat, friends, ranked rating, leaderboards, cosmetics, special weapons (see GAME_DESIGN.md §9).
