@@ -141,6 +141,22 @@ namespace FleetDuel.Presentation
             _session = null;
         }
 
+        // ---------- language ----------
+
+        public void SetLanguage(Language language)
+        {
+            GameSettings settings = Services.Settings.Current;
+            settings.Language = language;
+            settings.LanguageChosen = true;
+            Services.Settings.Save();
+            Loc.Set(language);
+        }
+
+        public void ToggleLanguage() => SetLanguage(Loc.Current == Language.Russian ? Language.English : Language.Russian);
+
+        /// <summary>Entry point of the online flow (replaced by the real matchmaking screen in Part 2).</summary>
+        public void OpenOnline() => ShowToast(Loc.T("online.err.unavailable"));
+
         // ---------- popups & toasts ----------
 
         public T OpenPopup<T>(Vector2 size, Action<T> build) where T : PopupBase

@@ -1,3 +1,4 @@
+using FleetDuel.Application;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
@@ -21,7 +22,28 @@ namespace FleetDuel.Presentation
             EnsureEventSystem();
 
             var services = new AppServices(gameObject);
+            InitLanguage(services);
             gameObject.AddComponent<App>().Init(services);
+        }
+
+        private static void InitLanguage(AppServices services)
+        {
+            GameSettings settings = services.Settings.Current;
+            if (settings.LanguageChosen)
+            {
+                Loc.SetSilently(settings.Language);
+                return;
+            }
+
+            // First run: Russian/CIS devices get Russian, everything else English.
+            string iso = UnityEngine.Application.systemLanguage switch
+            {
+                SystemLanguage.Russian => "ru",
+                SystemLanguage.Ukrainian => "uk",
+                SystemLanguage.Belarusian => "be",
+                _ => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName
+            };
+            Loc.SetSilently(Loc.DetectDefault(iso));
         }
 
         private static void EnsureCamera()

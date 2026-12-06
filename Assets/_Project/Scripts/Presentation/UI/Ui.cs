@@ -81,6 +81,11 @@ namespace FleetDuel.Presentation.UI
         {
             RectTransform rect = Rect(name, parent);
             var label = rect.gameObject.AddComponent<TextMeshProUGUI>();
+            if (Fonts.Main != null)
+            {
+                label.font = Fonts.Main;
+            }
+
             label.text = text;
             label.fontSize = size;
             label.color = color;
@@ -128,6 +133,9 @@ namespace FleetDuel.Presentation.UI
             TextMeshProUGUI caption = Text("Label", body.rectTransform, label, fontSize, text, TextAlignmentOptions.Center, bold: true);
             caption.rectTransform.Stretch(12f, 0f, 12f, 0f);
             caption.characterSpacing = 2f;
+            caption.enableAutoSizing = true;
+            caption.fontSizeMax = fontSize;
+            caption.fontSizeMin = fontSize * 0.5f;
 
             Button button = rect.gameObject.AddComponent<Button>();
             button.targetGraphic = body;

@@ -54,7 +54,8 @@ namespace FleetDuel.Presentation.Screens
             _turnLabel.characterSpacing = 4f;
             _turnLabel.rectTransform.Stretch();
 
-            TextMeshProUGUI opponent = Ui.Text("Opponent", Root, "vs " + _view.OpponentName, 30f, Palette.TextDim);
+            TextMeshProUGUI opponent = Ui.Text("Opponent", Root, "", 30f, Palette.TextDim);
+            opponent.Localize(() => Loc.F("battle.vs", OpponentDisplayName()));
             opponent.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(40f, -170f), new Vector2(600f, 44f), new Vector2(0.5f, 0.5f));
 
             _enemy = BoardView.Create(Root, "EnemyBoard", _view.Rules.GridSize, EnemyBoardSize, labels: true);
@@ -67,7 +68,7 @@ namespace FleetDuel.Presentation.Screens
             RectTransform bottom = Ui.Rect("Bottom", Root);
             bottom.Place(new Vector2(0.5f, 0f), new Vector2(0f, 50f), new Vector2(EnemyBoardSize, OwnBoardSize + 60f), new Vector2(0.5f, 0f));
 
-            TextMeshProUGUI ownLabel = Ui.Text("OwnLabel", bottom, "YOUR FLEET", 30f, Palette.Teal, TextAlignmentOptions.Left, bold: true);
+            TextMeshProUGUI ownLabel = Ui.Text("OwnLabel", bottom, "", 30f, Palette.Teal, TextAlignmentOptions.Left, bold: true).Localize("battle.yourFleet");
             ownLabel.characterSpacing = 6f;
             ownLabel.rectTransform.Place(new Vector2(0f, 1f), new Vector2(10f, 0f), new Vector2(400f, 50f), new Vector2(0f, 1f));
 
@@ -283,12 +284,12 @@ namespace FleetDuel.Presentation.Screens
             if (shot.ByMe)
             {
                 RevealEnemyShip(ship, animate: true);
-                App.ShowToast($"You sunk the {ship.Type.Name}!", Palette.Teal);
+                App.ShowToast(Loc.F("battle.sunkEnemy", ShipName(ship.Type)), Palette.Teal);
             }
             else
             {
                 MarkOwnShipSunk(ship);
-                App.ShowToast($"Your {ship.Type.Name} was sunk!", Palette.Hit);
+                App.ShowToast(Loc.F("battle.sunkYours", ShipName(ship.Type)), Palette.Hit);
             }
 
             // Auto-mark the water around the wreck, rippling outward.
@@ -327,6 +328,25 @@ namespace FleetDuel.Presentation.Screens
 
         // ---------- HUD ----------
 
+        internal static string ShipName(ShipType type) => Loc.T("ship." + type.Id);
+
+        private string OpponentDisplayName()
+        {
+            string name = _view.OpponentName;
+            if (string.IsNullOrEmpty(name))
+            {
+                return Loc.T("battle.opponent");
+            }
+
+            return name == "Bot" ? Loc.T("battle.bot") : name;
+        }
+
+        protected override void OnLanguageChanged()
+        {
+            _shownMyTurn = null;
+            UpdateHud();
+        }
+
         private void UpdateHud()
         {
             if (this == null)
@@ -341,29 +361,29 @@ namespace FleetDuel.Presentation.Screens
 
             if (finished)
             {
-                SetTurn(null, "BATTLE OVER", Palette.Sand, Palette.TextDark);
+                SetTurn(null, Loc.T("battle.over"), Palette.Sand, Palette.TextDark);
                 _hint.text = string.Empty;
             }
             else if (myTurn)
             {
-                SetTurn(true, "YOUR TURN", Palette.Teal, Palette.TextDark);
-                _hint.text = "Tap a cell in enemy waters to fire";
+                SetTurn(true, Loc.T("battle.yourTurn"), Palette.Teal, Palette.TextDark);
+                _hint.text = Loc.T("battle.hintYours");
             }
             else if (theirTurn)
             {
-                SetTurn(false, "ENEMY TURN", Palette.Hit, Palette.White);
-                _hint.text = _view.OpponentName + " is aiming...";
+                SetTurn(false, Loc.T("battle.enemyTurn"), Palette.Hit, Palette.White);
+                _hint.text = Loc.F("battle.hintEnemy", OpponentDisplayName());
             }
 
             int enemyShips = _view.Rules.Fleet.Count - _view.EnemyGrid.SunkShips.Count;
             int myShips = _view.Rules.Fleet.Count - _view.MyGrid.SunkShips.Count;
             int accuracy = Mathf.RoundToInt(_view.Accuracy * 100f);
             _stats.text =
-                $"<color=#9FB3C8>Shots</color>  {_view.ShotsFired}\n" +
-                $"<color=#9FB3C8>Hits</color>  {_view.Hits}\n" +
-                $"<color=#9FB3C8>Accuracy</color>  {(_view.ShotsFired == 0 ? "-" : accuracy + "%")}\n" +
-                $"<color=#9FB3C8>Enemy ships</color>  {enemyShips}\n" +
-                $"<color=#9FB3C8>Your ships</color>  {myShips}";
+                $"<color=#9FB3C8>{Loc.T("battle.shots")}</color>  {_view.ShotsFired}\n" +
+                $"<color=#9FB3C8>{Loc.T("battle.hits")}</color>  {_view.Hits}\n" +
+                $"<color=#9FB3C8>{Loc.T("battle.accuracy")}</color>  {(_view.ShotsFired == 0 ? "-" : accuracy + "%")}\n" +
+                $"<color=#9FB3C8>{Loc.T("battle.enemyShips")}</color>  {enemyShips}\n" +
+                $"<color=#9FB3C8>{Loc.T("battle.yourShips")}</color>  {myShips}";
         }
 
         private void SetTurn(bool? mine, string text, Color pill, Color label)

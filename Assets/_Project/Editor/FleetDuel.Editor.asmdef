@@ -2,7 +2,10 @@
     "name": "FleetDuel.Editor",
     "rootNamespace": "FleetDuel.Editor",
     "references": [
-        "FleetDuel.Presentation"
+        "FleetDuel.Presentation",
+        "Unity.TextMeshPro",
+        "FleetDuel.Application",
+        "FleetDuel.Core"
     ],
     "includePlatforms": [
         "Editor"

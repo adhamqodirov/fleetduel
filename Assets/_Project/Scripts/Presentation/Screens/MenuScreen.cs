@@ -1,3 +1,4 @@
+using FleetDuel.Application;
 using FleetDuel.Core.Bot;
 using FleetDuel.Presentation.UI;
 using TMPro;
@@ -16,12 +17,15 @@ namespace FleetDuel.Presentation.Screens
             logo.Place(new Vector2(0.5f, 1f), new Vector2(0f, -170f), new Vector2(900f, 560f), new Vector2(0.5f, 1f));
             BuildEmblem(logo);
 
-            TextMeshProUGUI title = Ui.Text("Title", logo, "FLEET DUEL", 128f, Palette.Sand, TextAlignmentOptions.Center, bold: true);
-            title.characterSpacing = 6f;
+            TextMeshProUGUI title = Ui.Text("Title", logo, "", 118f, Palette.Sand, TextAlignmentOptions.Center, bold: true).Localize("menu.title");
+            title.characterSpacing = 4f;
+            title.enableAutoSizing = true;
+            title.fontSizeMax = 118f;
+            title.fontSizeMin = 60f;
             title.rectTransform.Place(new Vector2(0.5f, 0f), new Vector2(0f, 120f), new Vector2(900f, 150f), new Vector2(0.5f, 0.5f));
 
-            TextMeshProUGUI subtitle = Ui.Text("Subtitle", logo, "NAVAL  TACTICS", 38f, Palette.Teal, TextAlignmentOptions.Center, bold: true);
-            subtitle.characterSpacing = 14f;
+            TextMeshProUGUI subtitle = Ui.Text("Subtitle", logo, "", 38f, Palette.Teal, TextAlignmentOptions.Center, bold: true).Localize("menu.subtitle");
+            subtitle.characterSpacing = 10f;
             subtitle.rectTransform.Place(new Vector2(0.5f, 0f), new Vector2(0f, 30f), new Vector2(900f, 60f), new Vector2(0.5f, 0.5f));
 
             // Gentle bob so the menu feels alive.
@@ -38,17 +42,19 @@ namespace FleetDuel.Presentation.Screens
             layout.childForceExpandWidth = false;
             layout.childForceExpandHeight = false;
 
-            Ui.Button("PlayBot", buttons, "PLAY VS BOT", ButtonStyle.Primary, new Vector2(760f, 160f), App.StartBotMatch, 54f);
+            Ui.Button("PlayBot", buttons, "", ButtonStyle.Primary, new Vector2(760f, 160f), App.StartBotMatch, 54f).Localize("menu.playBot");
 
             _difficulty = Ui.Text("Difficulty", buttons, string.Empty, 32f, Palette.TextDim, TextAlignmentOptions.Center);
             _difficulty.rectTransform.sizeDelta = new Vector2(760f, 30f);
             RefreshDifficulty();
 
-            Ui.Button("PlayOnline", buttons, "PLAY ONLINE", ButtonStyle.Secondary, new Vector2(760f, 140f), OnPlayOnline);
-            Ui.Button("Statistics", buttons, "STATISTICS", ButtonStyle.Ghost, new Vector2(760f, 120f),
-                () => App.OpenPopup<StatisticsPopup>(new Vector2(900f, 1180f), p => p.Build()));
-            Ui.Button("Settings", buttons, "SETTINGS", ButtonStyle.Ghost, new Vector2(760f, 120f),
-                () => App.OpenPopup<SettingsPopup>(new Vector2(900f, 900f), p => p.Build(RefreshDifficulty)));
+            Ui.Button("PlayOnline", buttons, "", ButtonStyle.Secondary, new Vector2(760f, 140f), OnPlayOnline).Localize("menu.playOnline");
+            Ui.Button("Statistics", buttons, "", ButtonStyle.Ghost, new Vector2(760f, 120f),
+                () => App.OpenPopup<StatisticsPopup>(new Vector2(900f, 1180f), p => p.Build())).Localize("menu.statistics");
+            Ui.Button("Settings", buttons, "", ButtonStyle.Ghost, new Vector2(760f, 120f),
+                () => App.OpenPopup<SettingsPopup>(new Vector2(900f, 1120f), p => p.Build(RefreshDifficulty))).Localize("menu.settings");
+
+            BuildLanguageButton();
 
             // Stagger the buttons in.
             for (int i = 0; i < buttons.childCount; i++)
@@ -103,13 +109,30 @@ namespace FleetDuel.Presentation.Screens
         private void RefreshDifficulty()
         {
             BotDifficulty difficulty = App.Services.Settings.Current.BotDifficulty;
-            _difficulty.text = difficulty == BotDifficulty.Easy ? "Bot difficulty: Easy" : "Bot difficulty: Normal";
+            string name = Loc.T(difficulty == BotDifficulty.Easy ? "difficulty.easy" : "difficulty.normal");
+            _difficulty.text = Loc.F("menu.difficulty", name);
         }
 
         private void OnPlayOnline()
         {
-            App.ShowToast("Online play is coming soon");
+            App.OpenOnline();
         }
+
+        private void BuildLanguageButton()
+        {
+            Button button = Ui.Button("Language", Root, string.Empty, ButtonStyle.Ghost, new Vector2(190f, 96f), App.ToggleLanguage, 40f);
+            button.GetComponent<RectTransform>().Place(new Vector2(1f, 1f), new Vector2(-40f, -40f), new Vector2(190f, 96f), new Vector2(1f, 1f));
+            button.GetComponentInChildren<TextMeshProUGUI>().Localize(LanguageLabel);
+        }
+
+        internal static string LanguageLabel()
+        {
+            return Loc.Current == Language.Russian
+                ? "<color=#2EC4B6>RU</color> | EN"
+                : "RU | <color=#2EC4B6>EN</color>";
+        }
+
+        protected override void OnLanguageChanged() => RefreshDifficulty();
 
         public override void OnBack()
         {

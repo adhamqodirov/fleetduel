@@ -53,10 +53,16 @@ namespace FleetDuel.Presentation.Screens
             Button back = Ui.IconButton("Back", Root, 110f, Ui.DrawBackIcon, OnBack);
             back.GetComponent<RectTransform>().Place(new Vector2(0f, 1f), new Vector2(40f, -40f), new Vector2(110f, 110f), new Vector2(0f, 1f));
 
-            TextMeshProUGUI title = Ui.Text("Title", Root, "DEPLOY YOUR FLEET", 58f, Palette.Sand, TextAlignmentOptions.Center, bold: true);
-            title.characterSpacing = 4f;
+            TextMeshProUGUI title = Ui.Text("Title", Root, "", 58f, Palette.Sand, TextAlignmentOptions.Center, bold: true).Localize("place.title");
+            title.characterSpacing = 2f;
+            title.enableAutoSizing = true;
+            title.fontSizeMax = 58f;
+            title.fontSizeMin = 36f;
             title.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(40f, -95f), new Vector2(800f, 80f), new Vector2(0.5f, 0.5f));
-            TextMeshProUGUI subtitle = Ui.Text("Subtitle", Root, "Drag ships onto the grid  -  tap a ship to rotate", 32f, Palette.TextDim);
+            TextMeshProUGUI subtitle = Ui.Text("Subtitle", Root, "", 32f, Palette.TextDim).Localize("place.hint");
+            subtitle.enableAutoSizing = true;
+            subtitle.fontSizeMax = 32f;
+            subtitle.fontSizeMin = 20f;
             subtitle.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0f, -185f), new Vector2(1000f, 50f), new Vector2(0.5f, 0.5f));
 
             _board = BoardView.Create(Root, "Board", _rules.GridSize, BoardSize, labels: true);
@@ -71,11 +77,11 @@ namespace FleetDuel.Presentation.Screens
 
             RectTransform bar = Ui.Rect("Actions", Root);
             bar.Place(new Vector2(0.5f, 0f), new Vector2(0f, 50f), new Vector2(980f, 140f), new Vector2(0.5f, 0f));
-            Button auto = Ui.Button("Auto", bar, "AUTO", ButtonStyle.Secondary, new Vector2(270f, 140f), AutoPlace, 42f);
+            Button auto = Ui.Button("Auto", bar, "", ButtonStyle.Secondary, new Vector2(270f, 140f), AutoPlace, 42f).Localize("place.auto");
             auto.GetComponent<RectTransform>().Place(new Vector2(0f, 0.5f), Vector2.zero, new Vector2(270f, 140f), new Vector2(0f, 0.5f));
-            Button clear = Ui.Button("Clear", bar, "CLEAR", ButtonStyle.Ghost, new Vector2(250f, 140f), ClearAll, 42f);
+            Button clear = Ui.Button("Clear", bar, "", ButtonStyle.Ghost, new Vector2(250f, 140f), ClearAll, 42f).Localize("place.clear");
             clear.GetComponent<RectTransform>().Place(new Vector2(0f, 0.5f), new Vector2(295f, 0f), new Vector2(250f, 140f), new Vector2(0f, 0.5f));
-            _ready = Ui.Button("Ready", bar, "READY", ButtonStyle.Primary, new Vector2(410f, 140f), OnReady, 50f);
+            _ready = Ui.Button("Ready", bar, "", ButtonStyle.Primary, new Vector2(410f, 140f), OnReady, 50f).Localize("place.ready");
             _ready.GetComponent<RectTransform>().Place(new Vector2(1f, 0.5f), Vector2.zero, new Vector2(410f, 140f), new Vector2(1f, 0.5f));
 
             _dragLayer = Ui.Rect("DragLayer", Root).Stretch();
@@ -295,7 +301,7 @@ namespace FleetDuel.Presentation.Screens
                 if (!_dockHintShown)
                 {
                     _dockHintShown = true;
-                    App.ShowToast("Drag the ship onto the grid");
+                    App.ShowToast(Loc.T("place.dragHint"));
                 }
 
                 return;
@@ -406,7 +412,7 @@ namespace FleetDuel.Presentation.Screens
             {
                 _submitting = false;
                 App.Feedback(SoundId.Invalid, HapticStrength.Medium);
-                App.ShowToast("That layout is not valid", Palette.Hit);
+                App.ShowToast(Loc.T("place.invalid"), Palette.Hit);
             }
         }
 
@@ -415,13 +421,15 @@ namespace FleetDuel.Presentation.Screens
             bool complete = _placed.Count == _views.Count;
             bool wasInteractable = _ready.interactable;
             _ready.interactable = complete;
-            _status.text = complete ? "Fleet ready - press READY" : $"Ships placed {_placed.Count} / {_views.Count}";
+            _status.text = complete ? Loc.T("place.complete") : Loc.F("place.status", _placed.Count, _views.Count);
             _status.color = complete ? Palette.Teal : Palette.TextDim;
             if (complete && !wasInteractable)
             {
                 _ready.transform.Punch(1.12f, 0.3f);
             }
         }
+
+        protected override void OnLanguageChanged() => UpdateStatus();
 
         public override void OnBack() => App.ShowMenu();
     }

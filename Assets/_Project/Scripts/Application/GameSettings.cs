@@ -10,5 +10,10 @@ namespace FleetDuel.Application
         public bool SoundEnabled = true;
         public bool VibrationEnabled = true;
         public BotDifficulty BotDifficulty = BotDifficulty.Normal;
+
+        /// <summary>True once the player (or first-run detection) picked a language.</summary>
+        public bool LanguageChosen;
+
+        public Language Language = Language.English;
     }
 }

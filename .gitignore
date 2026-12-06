@@ -88,3 +88,7 @@ Desktop.ini
 /server/**/bin/
 /server/**/obj/
 *.user
+
+# MCP screenshots
+/Assets/Screenshots/
+/Assets/Screenshots.meta

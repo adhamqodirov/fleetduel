@@ -1,4 +1,5 @@
 using System;
+using FleetDuel.Application;
 using FleetDuel.Presentation.UI;
 using TMPro;
 using UnityEngine;
@@ -16,19 +17,19 @@ namespace FleetDuel.Presentation.Screens
             _resume = resume;
             _surrender = surrender;
 
-            TextMeshProUGUI title = Ui.Text("Title", Panel, "PAUSED", 70f, Palette.Sand, TextAlignmentOptions.Center, bold: true);
+            TextMeshProUGUI title = Ui.Text("Title", Panel, "", 70f, Palette.Sand, TextAlignmentOptions.Center, bold: true).Localize("pause.title");
             title.characterSpacing = 8f;
             title.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0f, -100f), new Vector2(700f, 100f), new Vector2(0.5f, 0.5f));
 
-            Button resumeButton = Ui.Button("Resume", Panel, "RESUME", ButtonStyle.Primary, new Vector2(600f, 140f), Close);
+            Button resumeButton = Ui.Button("Resume", Panel, "", ButtonStyle.Primary, new Vector2(600f, 140f), Close).Localize("pause.resume");
             resumeButton.GetComponent<RectTransform>().Place(new Vector2(0.5f, 0.5f), new Vector2(0f, 10f), new Vector2(600f, 140f), new Vector2(0.5f, 0.5f));
 
-            Button surrenderButton = Ui.Button("Surrender", Panel, "SURRENDER", ButtonStyle.Danger, new Vector2(600f, 120f), () =>
+            Button surrenderButton = Ui.Button("Surrender", Panel, "", ButtonStyle.Danger, new Vector2(600f, 120f), () =>
             {
                 _resume = null;
                 Close();
                 _surrender?.Invoke();
-            });
+            }).Localize("pause.surrender");
             surrenderButton.GetComponent<RectTransform>().Place(new Vector2(0.5f, 0.5f), new Vector2(0f, -160f), new Vector2(600f, 120f), new Vector2(0.5f, 0.5f));
         }
 
