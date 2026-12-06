@@ -36,6 +36,7 @@ namespace FleetDuel.Presentation.Screens
         private bool _finishHandled;
         private bool? _shownMyTurn;
         private Tween _turnColorTween;
+        private float _hudClock;
 
         public void Build(IMatchSession session)
         {
@@ -119,6 +120,22 @@ namespace FleetDuel.Presentation.Screens
             {
                 _session.ShotResolved -= OnShotResolved;
                 _session.StateChanged -= OnStateChanged;
+            }
+        }
+
+        private void Update()
+        {
+            // Online: keep the turn countdown ticking even when no event arrives.
+            if (!(_session is OnlineMatchSession) || _finishHandled)
+            {
+                return;
+            }
+
+            _hudClock += Time.unscaledDeltaTime;
+            if (_hudClock >= 0.5f)
+            {
+                _hudClock = 0f;
+                UpdateHud();
             }
         }
 
@@ -380,6 +397,24 @@ namespace FleetDuel.Presentation.Screens
                 _hint.text = Loc.F("battle.hintEnemy", OpponentDisplayName());
             }
 
+            if (_session is OnlineMatchSession && !finished)
+            {
+                if (_view.IsReconnecting)
+                {
+                    _hint.text = Loc.T("battle.reconnecting");
+                    _hint.color = Palette.Hit;
+                }
+                else
+                {
+                    _hint.color = Palette.TextDim;
+                    int? left = _view.TurnSecondsLeft;
+                    if (left.HasValue && _hint.text.Length > 0)
+                    {
+                        _hint.text += $"   -   {left.Value}s";
+                    }
+                }
+            }
+
             int enemyShips = _view.Rules.Fleet.Count - _view.EnemyGrid.SunkShips.Count;
             int myShips = _view.Rules.Fleet.Count - _view.MyGrid.SunkShips.Count;
             int accuracy = Mathf.RoundToInt(_view.Accuracy * 100f);
@@ -420,8 +455,18 @@ namespace FleetDuel.Presentation.Screens
 
         private void OpenPause()
         {
-            if (_finishHandled || App.HasPopup || !(_session is LocalMatchSession local))
+            if (_finishHandled || App.HasPopup)
             {
+                return;
+            }
+
+            if (!(_session is LocalMatchSession local))
+            {
+                // Online matches cannot be paused: leaving means forfeiting (ARCHITECTURE.md §7).
+                App.OpenPopup<PausePopup>(new Vector2(800f, 680f), popup => popup.Build(
+                    resume: null,
+                    surrender: () => _ = _session.ForfeitAsync(),
+                    message: Loc.T("pause.confirmOnline")));
                 return;
             }
 

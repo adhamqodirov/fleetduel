@@ -3,7 +3,7 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FleetDuel.CloudCode", "FleetDuel.CloudCode\FleetDuel.CloudCode.csproj", "{EF541F82-2272-45BD-8076-3BDCC705DCAA}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FleetDuel.CloudCode", "FleetDuel.CloudCode\SeaBattle.csproj", "{EF541F82-2272-45BD-8076-3BDCC705DCAA}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FleetDuel.CloudCode.Tests", "FleetDuel.CloudCode.Tests\FleetDuel.CloudCode.Tests.csproj", "{CA06E5B4-2661-4D49-86C1-4E4C35AE1EB8}"
 EndProject

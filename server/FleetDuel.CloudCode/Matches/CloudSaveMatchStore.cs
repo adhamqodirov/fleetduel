@@ -34,7 +34,7 @@ namespace FleetDuel.CloudCode.Matches
             try
             {
                 var response = await _api.CloudSaveData.GetPrivateCustomItemsAsync(
-                    _context, _context.AccessToken, _context.ProjectId, matchId, new List<string> { Key }, null);
+                    _context, _context.ServiceToken, _context.ProjectId, matchId, new List<string> { Key }, null);
                 Item item = response.Data?.Results?.FirstOrDefault(i => i.Key == Key);
                 if (item == null)
                 {
@@ -58,7 +58,7 @@ namespace FleetDuel.CloudCode.Matches
             var body = new SetItemBody(Key, json, concurrencyToken ?? string.Empty);
             try
             {
-                await _api.CloudSaveData.SetPrivateCustomItemAsync(_context, _context.AccessToken, _context.ProjectId, state.Id, body);
+                await _api.CloudSaveData.SetPrivateCustomItemAsync(_context, _context.ServiceToken, _context.ProjectId, state.Id, body);
                 return true;
             }
             catch (ApiException exception) when (IsStatus(exception, HttpStatusCode.Conflict) || IsStatus(exception, HttpStatusCode.PreconditionFailed))

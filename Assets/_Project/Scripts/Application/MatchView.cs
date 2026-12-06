@@ -36,6 +36,17 @@ namespace FleetDuel.Application
         public ShotKnowledge MyGrid { get; }
 
         public DateTime? BattleStartedUtc { get; internal set; }
+
+        /// <summary>Online only: when the current turn (or placement) expires, in this device's UTC clock.</summary>
+        public DateTime? TurnDeadlineUtc { get; internal set; }
+
+        /// <summary>Online only: the server could not be reached for a while; the session keeps retrying.</summary>
+        public bool IsReconnecting { get; internal set; }
+
+        /// <summary>Seconds until <see cref="TurnDeadlineUtc"/>, or null when there is no running timer.</summary>
+        public int? TurnSecondsLeft => TurnDeadlineUtc.HasValue
+            ? Math.Max(0, (int)Math.Ceiling((TurnDeadlineUtc.Value - DateTime.UtcNow).TotalSeconds))
+            : (int?)null;
         public DateTime? FinishedUtc { get; internal set; }
 
         public int ShotsFired => EnemyGrid.ShotsFired;

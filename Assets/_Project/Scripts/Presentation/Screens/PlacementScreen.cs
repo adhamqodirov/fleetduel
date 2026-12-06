@@ -37,6 +37,8 @@ namespace FleetDuel.Presentation.Screens
         private TextMeshProUGUI _status;
         private bool _submitting;
         private bool _dockHintShown;
+        private bool _leaving;
+        private RectTransform _waiting;
 
         private ShipView _dragging;
         private Vector3 _grabLocal;
@@ -88,6 +90,59 @@ namespace FleetDuel.Presentation.Screens
 
             CreateShips();
             UpdateStatus();
+
+            if (session is OnlineMatchSession)
+            {
+                session.StateChanged += OnSessionChanged;
+                if (session.View.Phase == MatchPhase.WaitingForOpponent)
+                {
+                    ShowWaiting();
+                }
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (_session != null)
+            {
+                _session.StateChanged -= OnSessionChanged;
+            }
+        }
+
+        // Online: the opponent finished placing (battle starts) or left (match over) while we were here.
+        private void OnSessionChanged(MatchView view)
+        {
+            if (this == null || _leaving)
+            {
+                return;
+            }
+
+            if (view.Phase == MatchPhase.Battle)
+            {
+                _leaving = true;
+                App.ShowBattle(_session);
+            }
+            else if (view.Phase == MatchPhase.Finished)
+            {
+                _leaving = true;
+                App.ShowResult(_session);
+            }
+            else if (view.Phase == MatchPhase.WaitingForOpponent && _waiting == null)
+            {
+                ShowWaiting();
+            }
+        }
+
+        private void ShowWaiting()
+        {
+            _ready.interactable = false;
+            _waiting = Ui.Rect("Waiting", Root).Stretch();
+            Image dim = Ui.Image("Dim", _waiting, Sprites.White, Palette.Dimmer, raycast: true);
+            dim.rectTransform.Stretch();
+            TextMeshProUGUI text = Ui.Text("Text", _waiting, "", 52f, Palette.Sand, TextAlignmentOptions.Center, bold: true);
+            text.Localize("place.waiting");
+            text.rectTransform.Place(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(960f, 120f), new Vector2(0.5f, 0.5f));
+            TweenRunner.Run(1e6f, t => text.alpha = 0.55f + 0.45f * Mathf.Sin(Time.time * 3f) * Mathf.Sin(Time.time * 3f), Ease.Linear, null, text);
         }
 
         // ---------- setup ----------
@@ -411,7 +466,20 @@ namespace FleetDuel.Presentation.Screens
 
             if (accepted)
             {
-                App.ShowBattle(_session);
+                if (_session.View.Phase == MatchPhase.Battle)
+                {
+                    _leaving = true;
+                    App.ShowBattle(_session);
+                }
+                else if (_session is OnlineMatchSession)
+                {
+                    ShowWaiting(); // the opponent is still placing; OnSessionChanged moves on
+                }
+                else
+                {
+                    _leaving = true;
+                    App.ShowBattle(_session);
+                }
             }
             else
             {

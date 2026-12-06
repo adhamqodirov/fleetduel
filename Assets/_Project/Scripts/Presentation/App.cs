@@ -132,6 +132,7 @@ namespace FleetDuel.Presentation
             else
             {
                 Services.Statistics.RecordOnlineMatch(session.View);
+                Services.Online.ActiveMatchId = null;
             }
         }
 
@@ -154,8 +155,112 @@ namespace FleetDuel.Presentation
 
         public void ToggleLanguage() => SetLanguage(Loc.Current == Language.Russian ? Language.English : Language.Russian);
 
-        /// <summary>Entry point of the online flow (replaced by the real matchmaking screen in Part 2).</summary>
-        public void OpenOnline() => ShowToast(Loc.T("online.err.unavailable"));
+        // ---------- online ----------
+
+        public void OpenOnline()
+        {
+            EndSession();
+            ShowScreen<MatchmakingScreen>(s => s.Build());
+        }
+
+        /// <summary>Both players of a full lobby call this; the server creates the match once and each side joins it.</summary>
+        public async void StartOnlineMatch(string lobbyId)
+        {
+            EndSession();
+            OnlineMatchSession session = await OnlineMatchSession.CreateAsync(Services.Online.Gateway, lobbyId, Rules, null);
+            if (this == null)
+            {
+                session?.Dispose();
+                return;
+            }
+
+            if (session == null)
+            {
+                ShowToast(Loc.T("online.err.unavailable"), Palette.Hit);
+                ShowMenu();
+                return;
+            }
+
+            Services.Online.ActiveMatchId = session.MatchId;
+            _ = Services.Online.ReleaseLobbyAsync(lobbyId); // the match no longer needs the lobby
+            BeginOnline(session);
+        }
+
+        /// <summary>Re-enters the match remembered from the last run (menu "Resume").</summary>
+        public async void ResumeOnlineMatch()
+        {
+            string matchId = Services.Online.ActiveMatchId;
+            if (matchId == null)
+            {
+                return;
+            }
+
+            ShowToast(Loc.T("online.connecting"));
+            OnlineMatchSession session = null;
+            if (await Services.Online.EnsureReadyAsync())
+            {
+                session = await OnlineMatchSession.ResumeAsync(Services.Online.Gateway, matchId, Rules, null);
+            }
+
+            if (this == null)
+            {
+                session?.Dispose();
+                return;
+            }
+
+            if (session == null)
+            {
+                // Either the match is gone for good or the network is down; only forget it in the first case.
+                if (OnlineMatchSession.LastOpenError == OnlineErrors.NotFound || OnlineMatchSession.LastOpenError == OnlineErrors.NotParticipant)
+                {
+                    Services.Online.ActiveMatchId = null;
+                    ShowToast(Loc.T("online.err.matchGone"), Palette.Hit);
+                    ShowMenu();
+                }
+                else
+                {
+                    ShowToast(Loc.T("online.err.unavailable"), Palette.Hit);
+                }
+
+                return;
+            }
+
+            BeginOnline(session);
+        }
+
+        private void BeginOnline(OnlineMatchSession session)
+        {
+            EndSession();
+            _session = session;
+            _resultRecorded = false;
+            session.Error += message =>
+            {
+                if (this == null)
+                {
+                    return;
+                }
+
+                ShowToast(message, Palette.Hit);
+                if (session.Gone && _session == session)
+                {
+                    Services.Online.ActiveMatchId = null;
+                    ShowMenu();
+                }
+            };
+
+            switch (session.View.Phase)
+            {
+                case MatchPhase.Battle:
+                    ShowBattle(session);
+                    break;
+                case MatchPhase.Finished:
+                    ShowResult(session);
+                    break;
+                default:
+                    ShowScreen<PlacementScreen>(s => s.Build(session));
+                    break;
+            }
+        }
 
         // ---------- popups & toasts ----------
 

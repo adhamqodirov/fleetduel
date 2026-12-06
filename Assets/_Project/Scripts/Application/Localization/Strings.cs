@@ -133,7 +133,10 @@ namespace FleetDuel.Application
             ["online.err.matchGone"] = new[] { "The match is no longer available.", "Матч больше недоступен." },
             ["online.err.notYourTurn"] = new[] { "Not your turn", "Сейчас не ваш ход" },
             ["online.opponentLeft"] = new[] { "Opponent left the match", "Соперник вышел из матча" },
-            ["online.opponent"] = new[] { "Opponent", "Соперник" }
+            ["online.opponent"] = new[] { "Opponent", "Соперник" },
+            ["online.codeHint"] = new[] { "CODE", "КОД" },
+            ["online.roomClosed"] = new[] { "The room was closed.", "Комната закрыта." },
+            ["online.reconnectFailed"] = new[] { "Could not rejoin the match.", "Не удалось вернуться в матч." }
         };
     }
 }

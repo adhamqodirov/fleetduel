@@ -12,11 +12,13 @@ namespace FleetDuel.Presentation
             Statistics = new StatisticsService();
             Audio = new AudioService(host, Settings.Current);
             Haptics = new HapticsService(Settings.Current);
+            Online = new OnlineClient();
         }
 
         public SettingsService Settings { get; }
         public StatisticsService Statistics { get; }
         public AudioService Audio { get; }
         public HapticsService Haptics { get; }
+        public OnlineClient Online { get; }
     }
 }

@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net9.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>disable</Nullable>
 
@@ -21,7 +21,12 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\FleetDuel.CloudCode\FleetDuel.CloudCode.csproj" />
+    <!-- The client's engine-free Application layer (OnlineMatchSession etc.) is compiled in so it can be tested against the real server logic. -->
+    <Compile Include="../../Assets/_Project/Scripts/Application/**/*.cs" Link="ClientApplication/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\FleetDuel.CloudCode\SeaBattle.csproj" />
   </ItemGroup>
 
 </Project>

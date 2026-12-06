@@ -33,7 +33,7 @@ namespace FleetDuel.Presentation.Screens
             TweenRunner.Run(1e6f, t => logo.anchoredPosition = logoBase + new Vector2(0f, Mathf.Sin(Time.time * 1.4f) * 8f), Ease.Linear, null, logo);
 
             RectTransform buttons = Ui.Rect("Buttons", Root);
-            buttons.Place(new Vector2(0.5f, 0.5f), new Vector2(0f, -330f), new Vector2(780f, 760f), new Vector2(0.5f, 0.5f));
+            buttons.Place(new Vector2(0.5f, 0.5f), new Vector2(0f, -330f), new Vector2(780f, 900f), new Vector2(0.5f, 0.5f));
             var layout = buttons.gameObject.AddComponent<VerticalLayoutGroup>();
             layout.spacing = 34f;
             layout.childAlignment = TextAnchor.UpperCenter;
@@ -41,6 +41,11 @@ namespace FleetDuel.Presentation.Screens
             layout.childControlHeight = false;
             layout.childForceExpandWidth = false;
             layout.childForceExpandHeight = false;
+
+            if (App.Services.Online.ActiveMatchId != null)
+            {
+                Ui.Button("Resume", buttons, "", ButtonStyle.Danger, new Vector2(760f, 130f), App.ResumeOnlineMatch, 44f).Localize("menu.resume");
+            }
 
             Ui.Button("PlayBot", buttons, "", ButtonStyle.Primary, new Vector2(760f, 160f), App.StartBotMatch, 54f).Localize("menu.playBot");
 
