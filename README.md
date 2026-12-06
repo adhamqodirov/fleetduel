@@ -3,7 +3,15 @@
 A polished, mobile-first Battleship for Android, in **Russian and English**. Place your fleet, then trade shots
 with a bot or a real opponent online. The server is the referee for online matches.
 
-> Status: **v1.0.0**: offline vs Bot and online PvP (quick match and friend room code) are both playable.
+> Status: **v1.0.1**: offline vs Bot and online PvP (quick match and friend room code) are both playable.
+
+<p align="center">
+  <img src="docs/screenshots/menu_ru.png" width="19%" alt="Main menu (RU)">
+  <img src="docs/screenshots/placement.png" width="19%" alt="Fleet placement">
+  <img src="docs/screenshots/battle.png" width="19%" alt="Battle">
+  <img src="docs/screenshots/result.png" width="19%" alt="Result">
+  <img src="docs/screenshots/online_room.png" width="19%" alt="Online room code">
+</p>
 
 ## Features
 
@@ -19,6 +27,7 @@ with a bot or a real opponent online. The server is the referee for online match
 - **Fleet placement**: drag ships onto the grid, tap a ship to rotate it, red preview for invalid spots, Auto-place and Clear.
 - **Rules**: 10×10 grid, fleet 5-4-3-3-2. Ships may not touch, including diagonally. A hit earns an extra shot.
 - **Look and feel**: painted ship sprites, animated sea shader, shells, splashes, fire and smoke, sunk wrecks, screen shake, synthesised sound effects and Android haptics.
+- **Player names**: a generated nickname («Капитан 4821» / "Captain 4821") on first launch, editable in Settings (max 16 characters). Both names show on the placement, battle and result screens; the bot appears as «Бот (лёгкий/умный)» / "Bot (Easy/Normal)".
 - **Result screen** with accuracy, shots, hits and duration. **Statistics** are kept on the device.
 - Portrait layout that respects the safe area (16:9 to 20:9 and tablets).
 
@@ -38,7 +47,7 @@ with a bot or a real opponent online. The server is the referee for online match
 
 1. Choose **Tools → FleetDuel → Build Android APK**.
 2. The menu item applies the player settings and generates the app icon. It then builds `Builds/FleetDuel.apk` with IL2CPP for ARM64, signed with the debug keystore. `Builds/` is git-ignored.
-   - Settings: company `AdhamQodirov`, product `Sea Battle` (Russian label «Морской бой» via a generated `values-ru` resource), package `com.adhamqodirov.fleetduel`, version 1.0.0, portrait only.
+   - Settings: company `AdhamQodirov`, product `Sea Battle` (Russian label «Морской бой» via a generated `values-ru` resource), package `com.adhamqodirov.fleetduel`, version 1.0.1, portrait only.
    - **Tools → FleetDuel → Apply Player Settings** applies only the settings, without building.
 3. Install it on a phone: `adb install -r Builds/FleetDuel.apk`. Or copy the APK to the phone and open it, which needs "Install unknown apps" allowed for your file manager.
 
@@ -56,9 +65,9 @@ To test online with two phones, install the APK on both and either press **Play 
 
 ## Running the tests
 
-Server: `cd server && dotnet test FleetDuel.Server.sln` (59 tests: match rules on the server, the online session, shared Core).
+Server: `cd server && dotnet test FleetDuel.Server.sln` (74 tests: match rules and names on the server, the online session, shared Core).
 
-Unity: **Window → General → Test Runner → EditMode → Run All** (89 tests: Core rules, bots, localization, application layer).
+Unity: **Window → General → Test Runner → EditMode → Run All** (98 tests: Core rules, bots, localization, player names, application layer).
 
 ## Architecture (short)
 
@@ -76,7 +85,35 @@ Assets/_Project/Tests/EditMode/
 server/                   Cloud Code module (net9.0) + xUnit tests + tools/second_player.py
 ```
 
-- **Rules live in pure C#.** Core and Application never reference `UnityEngine`. They are unit-tested in EditMode, and the the Cloud Code module compiles the same Core files.
+```mermaid
+flowchart LR
+    subgraph Client["Unity client (Android)"]
+        UI["Presentation<br/>screens, board views, tweens"]
+        APP["Application<br/>IMatchSession, Loc, settings"]
+        INF["Infrastructure<br/>UGS client, audio, haptics"]
+        UI --> APP
+        INF --> APP
+    end
+    CORE[["Core (pure C#)<br/>rules, validation, bots"]]
+    subgraph Sessions["IMatchSession"]
+        LOCAL["LocalMatchSession<br/>(vs Bot)"]
+        ONLINE["OnlineMatchSession<br/>(PvP)"]
+    end
+    APP --- Sessions
+    LOCAL --> CORE
+    ONLINE -->|"IMatchGateway"| INF
+    INF -->|"Auth, Lobby, Cloud Code"| UGS[("Unity Gaming Services")]
+    subgraph Server["Cloud Code module SeaBattle (net9.0)"]
+        MS["MatchService<br/>event log, per-player views"]
+    end
+    UGS --> MS
+    MS --> CORE
+    MS -->|"Cloud Save (server only)"| UGS
+```
+
+The same `Core` files are compiled into the Unity client and into the server module.
+
+- **Rules live in pure C#.** Core and Application never reference `UnityEngine`. They are unit-tested in EditMode, and the Cloud Code module compiles the same Core files.
 - **The battle screen talks to `IMatchSession`.** It doesn't know whether the opponent is a bot or a remote player. Shot results arrive as events and are animated one at a time.
 - **No prefabs or hand-edited scenes.** One Boot scene holds a camera and the `Bootstrapper`. Every screen is built from code with small uGUI helpers.
 - **Tech stack:** Unity 6.3 (URP 2D, uGUI + TMP, Input System), C#; UGS Authentication, Lobby, Cloud Code, Cloud Save; .NET 9 for the module. A small in-house tween runner drives the animations.
@@ -87,7 +124,19 @@ No third-party art or audio is used. Sprites, the app icon, the sea shader and s
 
 ## Screenshots
 
-_Placeholder: menu, placement, battle and result screenshots go here._
+| Menu (RU) | Placement | Battle | Result |
+|---|---|---|---|
+| <img src="docs/screenshots/menu_ru.png" width="220"> | <img src="docs/screenshots/placement.png" width="220"> | <img src="docs/screenshots/battle.png" width="220"> | <img src="docs/screenshots/result.png" width="220"> |
+
+| Online room | Settings (RU) | Settings (EN) |
+|---|---|---|
+| <img src="docs/screenshots/online_room.png" width="220"> | <img src="docs/screenshots/settings_ru.png" width="220"> | <img src="docs/screenshots/settings_en.png" width="220"> |
+
+## How it was built
+
+The project was written with an AI coding assistant (Claude Code) working through the Unity MCP bridge, against the design and architecture docs in `docs/`. The owner set the goals and tested on a phone, while the assistant wrote code, tests and docs, and verified the online flow with a scripted second player. Every step is logged in [docs/PROGRESS.md](docs/PROGRESS.md).
+
+For a plain-language tour of the code and likely interview questions (in Russian), see [docs/INTERVIEW_NOTES.md](docs/INTERVIEW_NOTES.md).
 
 ## Documentation
 
@@ -96,11 +145,12 @@ _Placeholder: menu, placement, battle and result screenshots go here._
 - [Roadmap](docs/ROADMAP.md)
 - [Progress log](docs/PROGRESS.md)
 - [Handoff notes](docs/HANDOFF.md)
+- [Interview notes (RU)](docs/INTERVIEW_NOTES.md)
 
 ## Known limitations
 
 - Online matches need a connection; there is no rematch button online and no chat.
-- Matches are anonymous (no names or ranking).
+- No ranking or accounts: players are anonymous, identified only by a generated, editable nickname.
 - Background/resume was tested through session resume, not yet on a real phone.
 
 ## Possible extensions
