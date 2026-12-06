@@ -10,8 +10,8 @@ namespace FleetDuel.Editor
         public const string CompanyName = "AdhamQodirov";
         public const string ProductName = "Sea Battle";
         public const string PackageId = "com.adhamqodirov.fleetduel";
-        public const string Version = "1.0.0";
-        public const int VersionCode = 2;
+        public const string Version = "1.0.1";
+        public const int VersionCode = 3;
 
         [MenuItem("Tools/FleetDuel/Apply Player Settings")]
         public static void Apply()

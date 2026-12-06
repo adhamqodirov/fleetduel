@@ -19,6 +19,11 @@ Newest entries first.
   - **SampleScene** (template leftover) and its folder removed with `git rm` (asset and `.meta` together); Build Settings contain only `Boot`. The Editor MCP refused `AssetDatabase.DeleteAsset` with safety checks off, so the file was deleted through git instead.
   - **Orphan module** `FleetDuelModule` deleted from UGS through the Editor's own Cloud Code client (reflection on the deploy command's client: list, then delete). Remaining remote modules: `SeaBattle` only (`FleetDuel.CloudCode` never existed remotely). `SeaBattle` still answers `Ping`.
   - **Review pass:** no secrets in tracked files or git history (only empty Unity placeholder fields; project and environment ids are identifiers, not credentials; no custom keystore); no TODO/FIXME; two unused usings and dead code removed (`GetMarker`, three `Ease` functions, six unused palette colours, `PingAsync`, `IsPaused`). Small unused Core helpers (`Board.RemainingShips`, `Board.ShipAt`, `Ship.WithOrigin`) were kept as part of the shared domain API.
+- Done (2 Presentation, 3 Release):
+  - **Screenshots** (1080×2400, Play Mode, a custom Game-view size) in `docs/screenshots/` (LFS): menu RU, placement, battle mid-game, result, online room code, settings RU and EN. Taking them showed the main-menu title touching the hero image, which was fixed.
+  - **README** polished: screenshot strip, Mermaid architecture diagram, names, test counts (74 xUnit + 98 EditMode), AI-assisted workflow note. **`docs/INTERVIEW_NOTES.md`** written in Russian (layers, shared Core, online flow, anti-cheat, Unity terms, tests, limits, 10 Q&A).
+  - **Demo video skipped:** it needs the Unity Recorder package, and project rules forbid adding packages without asking.
+  - **v1.0.1** (versionCode 3): APK built to `Builds/FleetDuel.apk`, tag `v1.0.1`.
 
 ### 2026-12-06 — AUTOPILOT 2: polish, online PvP
 - Done (Part 1, polish):

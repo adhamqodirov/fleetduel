@@ -36,4 +36,5 @@ Milestones in order. Tick items when done; details live in PROGRESS.md.
 
 ## M6 — Release (APK, demo video, README)
 - [x] v1.0.0 APK, README, tag `v1.0.0`
-- [ ] Demo video
+- [x] v1.0.1: player names, cleanup, screenshots, README, interview notes
+- [ ] Demo video (needs the Unity Recorder package, not added)
